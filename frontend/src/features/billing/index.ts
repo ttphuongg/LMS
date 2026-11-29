@@ -1,5 +1,10 @@
 export { billingRoutes } from './routes'
 export { billingApi } from './api'
+export {
+  calculateOverdueFine,
+  calculateIncidentCompensation,
+  LIBRARY_FINE_RULES,
+} from './utils/fineCalculation'
 export type {
   FineDto,
   FineStatus,

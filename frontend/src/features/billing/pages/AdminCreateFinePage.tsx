@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Card, Form, Input, Button, Select, InputNumber, DatePicker, Space, Alert, Typography, Divider, Radio, Tag } from 'antd'
+import { Card, Form, Button, Select, InputNumber, DatePicker, Space, Alert, Typography, Divider, Radio, Tag } from 'antd'
 import { appMessage as message } from '@/shared/utils/appFeedback'
 import { CalculatorOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
@@ -14,7 +14,6 @@ import type { UserManagementItem } from '@/features/notifications'
 import {
   calculateOverdueFine,
   calculateIncidentCompensation,
-  LIBRARY_FINE_RULES,
 } from '../utils/fineCalculation'
 
 const { Text } = Typography

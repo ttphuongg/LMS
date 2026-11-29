@@ -13,7 +13,7 @@ import { SpineTag } from '@/shared/components/SpineTag'
 import { BookTitleCell } from '@/shared/components/BookTitleCell'
 import { formatDate, getErrorMessage } from '@/shared/utils/format'
 import { cardStyle, mutedText13Style, primaryButtonStyle, radiusStyle } from '@/shared/styles/ui'
-import { calculateOverdueFine } from '@/features/billing/utils/fineCalculation'
+import { calculateOverdueFine } from '@/features/billing'
 
 export const AdminReturnPage: React.FC = () => {
   const navigate = useNavigate()

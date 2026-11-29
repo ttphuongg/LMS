@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import { Modal, Form, Input, InputNumber, Select, Alert, Typography } from 'antd'
 import type { IncidentReportState } from '../hooks/useIncidentReport'
 import { radiusStyle } from '@/shared/styles/ui'
-import { calculateIncidentCompensation } from '@/features/billing/utils/fineCalculation'
+import { calculateIncidentCompensation } from '@/features/billing'
 
 const { Text } = Typography
 

@@ -1,13 +1,40 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { Select, Spin, Tag } from 'antd'
 import { UserOutlined } from '@ant-design/icons'
-import { notificationsApi } from '@/features/notifications/api'
-import type { UserManagementItem } from '@/features/notifications/types'
+import { apiClient } from '@/shared/api/client'
+import type { ApiResponse } from '@/shared/api/types'
+
+export interface ReaderSelectUser {
+  id: string
+  username?: string
+  fullName: string
+  email: string
+  phone?: string
+  phoneNumber?: string
+  role: 'Reader' | 'Librarian' | 'Admin'
+  roleId?: number
+  status?: 'Active' | 'Locked' | 'Inactive' | string
+  isActive: boolean
+  createdAt: string
+}
+
+interface RawUserSummary {
+  id: number | string
+  username?: string
+  fullName: string
+  email: string
+  phoneNumber?: string | null
+  role: 'Reader' | 'Librarian' | 'Admin'
+  status?: string
+  createdAt?: string
+}
+
+const ROLE_ID_MAP: Record<string, number> = { Reader: 0, Librarian: 1, Admin: 2 }
 
 interface ReaderSelectProps {
   value?: string | number
   onChange?: (value: string) => void
-  onSelectUser?: (user: UserManagementItem | null) => void
+  onSelectUser?: (user: ReaderSelectUser | null) => void
   onClear?: () => void
   disabled?: boolean
   placeholder?: string
@@ -26,7 +53,7 @@ export const ReaderSelect: React.FC<ReaderSelectProps> = ({
   roleFilter,
 }) => {
   const [loading, setLoading] = useState(false)
-  const [users, setUsers] = useState<UserManagementItem[]>([])
+  const [users, setUsers] = useState<ReaderSelectUser[]>([])
   const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const reqCounterRef = useRef(0)
 
@@ -35,14 +62,32 @@ export const ReaderSelect: React.FC<ReaderSelectProps> = ({
       const curReq = ++reqCounterRef.current
       try {
         setLoading(true)
-        const res = await notificationsApi.getUsers({
-          keyword: kw.trim() || undefined,
-          role: roleFilter,
-          page: 1,
-          pageSize: 20,
-        })
+        const queryParams: Record<string, unknown> = { page: 1, pageSize: 20 }
+        if (kw.trim()) queryParams.keyword = kw.trim()
+        if (roleFilter !== undefined && roleFilter !== null && roleFilter !== '' && roleFilter !== 'ALL') {
+          const roleNum = typeof roleFilter === 'number'
+            ? roleFilter
+            : (ROLE_ID_MAP[roleFilter] ?? (isNaN(Number(roleFilter)) ? undefined : Number(roleFilter)))
+          if (roleNum !== undefined && [0, 1, 2].includes(roleNum)) {
+            queryParams.role = roleNum
+          }
+        }
+        const res = await apiClient.get<ApiResponse<{ items: RawUserSummary[] }>>('/api/identity/users', { params: queryParams })
+        const items: ReaderSelectUser[] = (res.data.data?.items || []).map((u) => ({
+          id: String(u.id),
+          username: u.username,
+          fullName: u.fullName,
+          email: u.email,
+          phone: u.phoneNumber || '',
+          phoneNumber: u.phoneNumber || undefined,
+          role: u.role,
+          roleId: ROLE_ID_MAP[u.role],
+          status: u.status,
+          isActive: u.status === 'Active',
+          createdAt: u.createdAt || '',
+        }))
         if (curReq === reqCounterRef.current) {
-          setUsers(res.items || [])
+          setUsers(items)
         }
       } catch {
         if (curReq === reqCounterRef.current) {
