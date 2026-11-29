@@ -1,13 +1,24 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '@/features/identity'
+import { getNotificationTarget, notificationsApi } from '@/features/notifications'
 import type { NotificationItem } from '@/features/notifications'
 import { LIBRARY_RULES } from '@/shared/constants/rules'
 import { formatCurrency, formatDateTime } from '@/shared/utils/format'
 
 export const NotificationsPanel: React.FC<{ items: NotificationItem[] }> = ({ items }) => {
   const navigate = useNavigate()
+  const { isStaff } = useAuth()
   const unread = items.filter((n) => !n.isRead).length
   const latest = items.slice(0, 3)
+
+  const handleOpenNotification = (n: NotificationItem) => {
+    if (!n.isRead) {
+      notificationsApi.markAsRead(n.id).catch(() => {})
+    }
+    const target = getNotificationTarget(n, isStaff)
+    navigate(target ? target.path : '/notifications')
+  }
 
   return (
     <section className="home-panel" aria-labelledby="home-notif-title">
@@ -24,7 +35,7 @@ export const NotificationsPanel: React.FC<{ items: NotificationItem[] }> = ({ it
         <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)' }}>Chưa có thông báo nào.</p>
       ) : (
         latest.map((n) => (
-          <button key={n.id} type="button" className="home-notif" onClick={() => navigate('/notifications')}>
+          <button key={n.id} type="button" className="home-notif" onClick={() => handleOpenNotification(n)}>
             <span className="home-notif-title">
               {!n.isRead && <span className="home-notif-dot" aria-label="Chưa đọc" />}
               {n.title}

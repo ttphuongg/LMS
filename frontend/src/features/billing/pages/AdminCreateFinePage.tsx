@@ -10,7 +10,7 @@ import { PageHeader } from '@/shared/components/PageHeader'
 import { cardStyle, primaryButtonStyle, radiusStyle } from '@/shared/styles/ui'
 import { getErrorMessage } from '@/shared/utils/format'
 import { ReaderSelect } from '@/shared/components/ReaderSelect'
-import type { UserManagementItem } from '@/features/identity/types'
+import type { UserManagementItem } from '@/features/notifications'
 import {
   calculateOverdueFine,
   calculateIncidentCompensation,
