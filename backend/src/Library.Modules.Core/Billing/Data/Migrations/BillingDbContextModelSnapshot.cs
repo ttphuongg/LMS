@@ -54,6 +54,10 @@ namespace Library.Modules.Core.Billing.Data.Migrations
                     b.Property<long?>("LoanSlipDetailId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<DateOnly?>("PaymentDueDate")
                         .HasColumnType("date");
 
@@ -72,6 +76,11 @@ namespace Library.Modules.Core.Billing.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("LoanSlipDetailId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Fines_LoanSlipDetailId_ActiveOverdue")
+                        .HasFilter("\"LoanSlipDetailId\" IS NOT NULL AND \"FineType\" = 'Overdue' AND \"Status\" <> 'Cancelled'");
+
                     b.ToTable("Fines", "billing", t =>
                         {
                             t.HasCheckConstraint("CK_Fines_Amount", "\"Amount\" > 0");
@@ -79,6 +88,99 @@ namespace Library.Modules.Core.Billing.Data.Migrations
                             t.HasCheckConstraint("CK_Fines_FineType", "\"FineType\" IN ('Overdue', 'Compensation', 'Other')");
 
                             t.HasCheckConstraint("CK_Fines_Status", "\"Status\" IN ('Unpaid', 'PartiallyPaid', 'Paid', 'Cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("Library.Modules.Core.Billing.Data.FineDetail", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("BarcodeSnapshot")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int?>("BookCopyId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("BookTitleSnapshot")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<decimal?>("BookValueSnapshot")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("CalculatedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateOnly>("CalculatedForDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("CapMultiplierSnapshot")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp without time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<decimal>("DailyRateSnapshot")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateOnly>("DueDateSnapshot")
+                        .HasColumnType("date");
+
+                    b.Property<long>("FineId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("FineType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateOnly?>("LoanDateSnapshot")
+                        .HasColumnType("date");
+
+                    b.Property<long>("LoanSlipDetailId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("LoanSlipId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("OverdueDays")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FineId")
+                        .HasDatabaseName("IX_FineDetails_FineId");
+
+                    b.HasIndex("LoanSlipDetailId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_FineDetails_LoanSlipDetailId_ActiveOverdue")
+                        .HasFilter("\"IsActive\" = true AND \"FineType\" = 'Overdue'");
+
+                    b.ToTable("FineDetails", "billing", t =>
+                        {
+                            t.HasCheckConstraint("CK_FineDetails_CalculatedAmount", "\"CalculatedAmount\" > 0");
+
+                            t.HasCheckConstraint("CK_FineDetails_CapMultiplierSnapshot", "\"CapMultiplierSnapshot\" > 0");
+
+                            t.HasCheckConstraint("CK_FineDetails_DailyRateSnapshot", "\"DailyRateSnapshot\" > 0");
+
+                            t.HasCheckConstraint("CK_FineDetails_FineType", "\"FineType\" IN ('Overdue', 'Compensation', 'Other')");
+
+                            t.HasCheckConstraint("CK_FineDetails_OverdueDays", "\"OverdueDays\" > 0");
                         });
                 });
 
@@ -126,6 +228,17 @@ namespace Library.Modules.Core.Billing.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Library.Modules.Core.Billing.Data.FineDetail", b =>
+                {
+                    b.HasOne("Library.Modules.Core.Billing.Data.Fine", "Fine")
+                        .WithMany("Details")
+                        .HasForeignKey("FineId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Fine");
+                });
+
             modelBuilder.Entity("Library.Modules.Core.Billing.Data.FinePayment", b =>
                 {
                     b.HasOne("Library.Modules.Core.Billing.Data.Fine", "Fine")
@@ -139,6 +252,8 @@ namespace Library.Modules.Core.Billing.Data.Migrations
 
             modelBuilder.Entity("Library.Modules.Core.Billing.Data.Fine", b =>
                 {
+                    b.Navigation("Details");
+
                     b.Navigation("Payments");
                 });
 #pragma warning restore 612, 618

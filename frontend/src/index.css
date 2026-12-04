@@ -506,14 +506,69 @@ button:disabled,
   border-color: #183025 !important;
 }
 
-/* Bảo toàn tuyệt đối button vô hiệu hóa (disabled) */
+/* Bảo toàn tuyệt đối button vô hiệu hóa (disabled) và đảm bảo độ tương phản chữ */
 .ant-btn:disabled,
 .ant-btn.ant-btn-disabled,
 button:disabled {
   pointer-events: none !important;
   cursor: not-allowed !important;
-  opacity: 0.55 !important;
+  opacity: 0.7 !important;
   transition: none !important;
+}
+
+.ant-btn-primary:disabled,
+.ant-btn-primary.ant-btn-disabled {
+  background-color: var(--muted) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--muted-foreground) !important;
+  opacity: 0.92 !important;
+}
+
+.ant-btn-primary:disabled *,
+.ant-btn-primary.ant-btn-disabled *,
+.ant-btn-primary:disabled .anticon,
+.ant-btn-primary.ant-btn-disabled .anticon svg {
+  color: var(--muted-foreground) !important;
+  fill: var(--muted-foreground) !important;
+}
+
+/* ==========================================================================
+   HỆ THỐNG BỐ CỤC FORM PAGE DÙNG CHUNG (FORM PAGE LAYOUT SYSTEM)
+   ========================================================================== */
+.form-page-shell {
+  width: 100%;
+  min-width: 0;
+}
+
+.form-page-card {
+  width: 100%;
+  min-width: 0;
+}
+
+.form-page-actions {
+  margin-top: var(--sp-5);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.form-page-actions-start {
+  justify-content: flex-start;
+}
+
+@media (max-width: 575px) {
+  .form-page-actions,
+  .form-page-actions-start {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .form-page-actions .ant-btn,
+  .form-page-actions-start .ant-btn {
+    width: 100%;
+  }
 }
 
 

@@ -92,7 +92,7 @@ export const AdminBorrowPage: React.FC = () => {
   }
 
   return (
-    <div>
+    <div className="form-page-shell">
       <PageHeader
         title="Lập Phiếu Mượn Tại Quầy"
         subtitle="Tìm kiếm bạn đọc bằng thẻ, tên, email, SĐT và quét mã vạch tài liệu để kích hoạt quyền mượn"
@@ -103,7 +103,7 @@ export const AdminBorrowPage: React.FC = () => {
         ]}
       />
 
-      <Card className="catalog-card" style={{ ...cardStyle, maxWidth: 760 }}>
+      <Card className="catalog-card form-page-card" style={cardStyle}>
         <Form
           form={form}
           layout="vertical"
@@ -174,7 +174,7 @@ export const AdminBorrowPage: React.FC = () => {
                       (@{selectedUser.username})
                     </Text>
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--muted-foreground)', display: 'flex', gap: 12 }}>
+                  <div style={{ fontSize: 12, color: 'var(--muted-foreground)', display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                     {selectedUser.phone && <span><PhoneOutlined /> {selectedUser.phone}</span>}
                     {selectedUser.email && <span><MailOutlined /> {selectedUser.email}</span>}
                   </div>
@@ -213,11 +213,15 @@ export const AdminBorrowPage: React.FC = () => {
 
           {/* Nhập mã vạch bản sao */}
           <div style={{ marginBottom: 'var(--sp-5)' }}>
-            <label style={{ display: 'block', marginBottom: 'var(--sp-1)', fontWeight: 500, color: 'var(--foreground)' }}>
+            <label
+              htmlFor="borrow-barcode-input"
+              style={{ display: 'block', marginBottom: 'var(--sp-1)', fontWeight: 500, color: 'var(--foreground)' }}
+            >
               Quét mã vạch bản sao sách (Tối đa {LIBRARY_RULES.maxConcurrentLoans} cuốn theo Điều 4):
             </label>
             <Space.Compact style={{ width: '100%' }}>
               <Input
+                id="borrow-barcode-input"
                 prefix={<BarcodeOutlined style={mutedTextStyle} />}
                 placeholder="Nhập hoặc quét mã vạch (VD: BC-0051-01)..."
                 value={currentBarcode}
@@ -274,20 +278,18 @@ export const AdminBorrowPage: React.FC = () => {
             <Input.TextArea rows={2} placeholder="Tình trạng sách khi giao, lưu ý đặc biệt..." style={radiusStyle} />
           </Form.Item>
 
-          <Form.Item style={{ marginTop: 'var(--sp-6)' }}>
-            <Space>
-              <Button
-                type="primary"
-                htmlType="submit"
-                loading={loading}
-                disabled={readerEligibility ? !readerEligibility.isEligible : false}
-                style={primaryButtonStyle}
-              >
-                Hoàn tất & Cấp sách
-              </Button>
-              <Button onClick={() => navigate('/admin/loans')} style={radiusStyle}>Hủy bỏ</Button>
-            </Space>
-          </Form.Item>
+          <div className="form-page-actions form-page-actions-start">
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={loading}
+              disabled={readerEligibility ? !readerEligibility.isEligible : false}
+              style={primaryButtonStyle}
+            >
+              Hoàn tất &amp; Cấp sách
+            </Button>
+            <Button onClick={() => navigate('/admin/loans')} style={radiusStyle}>Hủy bỏ</Button>
+          </div>
         </Form>
       </Card>
     </div>

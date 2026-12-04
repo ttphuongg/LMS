@@ -65,11 +65,15 @@ export const ReaderSelect: React.FC<ReaderSelectProps> = ({
         const queryParams: Record<string, unknown> = { page: 1, pageSize: 20 }
         if (kw.trim()) queryParams.keyword = kw.trim()
         if (roleFilter !== undefined && roleFilter !== null && roleFilter !== '' && roleFilter !== 'ALL') {
-          const roleNum = typeof roleFilter === 'number'
-            ? roleFilter
-            : (ROLE_ID_MAP[roleFilter] ?? (isNaN(Number(roleFilter)) ? undefined : Number(roleFilter)))
-          if (roleNum !== undefined && [0, 1, 2].includes(roleNum)) {
-            queryParams.role = roleNum
+          if (typeof roleFilter === 'string' && roleFilter in ROLE_ID_MAP) {
+            queryParams.role = roleFilter
+          } else {
+            const roleNum = typeof roleFilter === 'number'
+              ? roleFilter
+              : (isNaN(Number(roleFilter)) ? undefined : Number(roleFilter))
+            if (roleNum !== undefined && [0, 1, 2].includes(roleNum)) {
+              queryParams.role = roleNum
+            }
           }
         }
         const res = await apiClient.get<ApiResponse<{ items: RawUserSummary[] }>>('/api/identity/users', { params: queryParams })
@@ -131,68 +135,77 @@ export const ReaderSelect: React.FC<ReaderSelectProps> = ({
   }
 
   return (
-    <Select
-      showSearch
-      allowClear
-      disabled={disabled}
-      value={value ? String(value) : undefined}
-      placeholder={placeholder}
-      filterOption={false}
-      onSearch={handleSearch}
-      onChange={handleChange}
-      onClear={() => {
-        if (onChange) onChange('')
-        if (onSelectUser) onSelectUser(null)
-        if (onClear) onClear()
-        searchUsers('')
-      }}
-      loading={loading}
-      notFoundContent={loading ? <Spin size="small" /> : 'Không tìm thấy bạn đọc phù hợp'}
-      style={{ width: '100%', ...style }}
-      suffixIcon={<UserOutlined style={{ color: 'var(--muted-foreground)' }} />}
-      options={users.map((u) => ({
-        value: u.id,
-        label: (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              padding: '2px 0',
-            }}
-          >
-            <div>
-              <strong style={{ color: 'var(--foreground)' }}>{u.fullName}</strong>
-              <span style={{ color: 'var(--muted-foreground)', marginLeft: 6, fontSize: 12 }}>
-                (@{u.username})
-              </span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
-              <span style={{ color: 'var(--muted-foreground)' }}>
-                {u.phone ? `📞 ${u.phone}` : u.email}
-              </span>
-              <Tag
-                bordered={false}
-                style={{
-                  background: 'var(--muted)',
-                  color: 'var(--primary)',
-                  fontWeight: 600,
-                  fontSize: 11,
-                  marginRight: 0,
-                }}
-              >
-                ID: {u.id}
-              </Tag>
-              {u.status === 'Locked' && (
-                <Tag color="error" style={{ fontSize: 11, marginRight: 0 }}>
-                  Bị khóa
+    <div style={{ position: 'relative', width: '100%' }}>
+      <Select
+        showSearch
+        allowClear
+        popupMatchSelectWidth
+        placement="bottomLeft"
+        getPopupContainer={(trigger) => trigger.parentElement ?? document.body}
+        styles={{ popup: { root: { maxWidth: '100%' } } }}
+        disabled={disabled}
+        value={value ? String(value) : undefined}
+        placeholder={placeholder}
+        filterOption={false}
+        onSearch={handleSearch}
+        onChange={handleChange}
+        onClear={() => {
+          if (onChange) onChange('')
+          if (onSelectUser) onSelectUser(null)
+          if (onClear) onClear()
+          searchUsers('')
+        }}
+        loading={loading}
+        notFoundContent={loading ? <Spin size="small" /> : 'Không tìm thấy bạn đọc phù hợp'}
+        style={{ width: '100%', ...style }}
+        suffixIcon={<UserOutlined style={{ color: 'var(--muted-foreground)' }} />}
+        options={users.map((u) => ({
+          value: u.id,
+          label: (
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 6,
+                padding: '2px 0',
+                minWidth: 0,
+              }}
+            >
+              <div style={{ minWidth: 0 }}>
+                <strong style={{ color: 'var(--foreground)' }}>{u.fullName}</strong>
+                <span style={{ color: 'var(--muted-foreground)', marginLeft: 6, fontSize: 12 }}>
+                  (@{u.username})
+                </span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, flexWrap: 'wrap' }}>
+                <span style={{ color: 'var(--muted-foreground)' }}>
+                  {u.phone ? `📞 ${u.phone}` : u.email}
+                </span>
+                <Tag
+                  variant="filled"
+                  style={{
+                    background: 'var(--muted)',
+                    color: 'var(--primary)',
+                    fontWeight: 600,
+                    fontSize: 11,
+                    marginRight: 0,
+                  }}
+                >
+                  ID: {u.id}
                 </Tag>
-              )}
+                {u.status === 'Locked' && (
+                  <Tag color="error" style={{ fontSize: 11, marginRight: 0 }}>
+                    Bị khóa
+                  </Tag>
+                )}
+              </div>
             </div>
-          </div>
-        ),
-      }))}
-    />
+          ),
+        }))}
+      />
+    </div>
   )
 }
 

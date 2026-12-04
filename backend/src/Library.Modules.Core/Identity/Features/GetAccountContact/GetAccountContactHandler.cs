@@ -28,7 +28,8 @@ public sealed class GetAccountContactHandler :
                 a.Email,
                 a.Username,
                 a.Status.ToString(),
-                a.PhoneNumber))
+                a.PhoneNumber,
+                a.Role.ToString()))
             .FirstOrDefaultAsync(ct);
     }
 
@@ -46,7 +47,8 @@ public sealed class GetAccountContactHandler :
                 a.Email,
                 a.Username,
                 a.Status.ToString(),
-                a.PhoneNumber))
+                a.PhoneNumber,
+                a.Role.ToString()))
             .ToDictionaryAsync(a => a.AccountId, a => a, ct);
     }
 }

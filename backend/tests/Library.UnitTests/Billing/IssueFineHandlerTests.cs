@@ -111,4 +111,32 @@ public class IssueFineHandlerTests
         var finesCount = await _db.Fines.CountAsync();
         finesCount.Should().Be(0);
     }
+
+    [Fact]
+    public async Task Handle_Should_Block_Active_Overdue_Duplicate_And_Allow_Reissue_After_Cancel()
+    {
+        var handler = new IssueFineHandler(_db, _validator, _mediator);
+        var first = await handler.Handle(
+            new IssueFineRequest(10, 500, null, FineType.Overdue, 25000m, null),
+            CancellationToken.None);
+
+        first.Success.Should().BeTrue();
+        var createdFine = await _db.Fines.Include(f => f.Details).FirstAsync(f => f.Id == first.Data);
+        createdFine.LoanSlipDetailId.Should().BeNull();
+        createdFine.Details.Should().ContainSingle(d => d.LoanSlipDetailId == 500 && d.IsActive);
+
+        var dup = await handler.Handle(
+            new IssueFineRequest(10, 500, null, FineType.Overdue, 30000m, null),
+            CancellationToken.None);
+        dup.Success.Should().BeFalse();
+
+        createdFine.Cancel(1);
+        await _db.SaveChangesAsync();
+
+        var reissued = await handler.Handle(
+            new IssueFineRequest(10, 500, null, FineType.Overdue, 30000m, null),
+            CancellationToken.None);
+        reissued.Success.Should().BeTrue();
+        reissued.Data.Should().NotBe(createdFine.Id);
+    }
 }

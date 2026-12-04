@@ -451,6 +451,8 @@ IssueFineEndpoint.Map(app);
 PayFineEndpoint.Map(app);
 Library.Modules.Core.Billing.Features.GetMyFines.GetMyFinesEndpoint.Map(app);
 Library.Modules.Core.Billing.Features.GetAllFines.GetAllFinesEndpoint.Map(app);
+Library.Modules.Core.Billing.Features.GetReaderOverdueCandidates.GetReaderOverdueCandidatesEndpoint.Map(app);
+Library.Modules.Core.Billing.Features.IssueConsolidatedFine.IssueConsolidatedFineEndpoint.Map(app);
 
 // ── Notifications, Search & Dashboard ─────────────────────────────────────────
 MarkAsReadEndpoint.Map(app);

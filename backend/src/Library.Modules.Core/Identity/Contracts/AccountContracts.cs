@@ -16,7 +16,8 @@ public record AccountContactDto(
     string Email,
     string Username,
     string Status,
-    string? PhoneNumber
+    string? PhoneNumber,
+    string Role = "Reader"
 );
 
 public record GetAccountContactQuery(int AccountId) : IRequest<AccountContactDto?>;

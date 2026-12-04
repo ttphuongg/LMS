@@ -20,3 +20,20 @@ public record CirculationFineRestrictionResult(
 );
 
 public record GetUnpaidFinesTotalQuery() : IRequest<decimal>;
+
+public record FineItemDetailDto(
+    long Id,
+    long LoanSlipDetailId,
+    long? LoanSlipId,
+    int? BookCopyId,
+    string? BookTitle,
+    string? Barcode,
+    DateOnly? LoanDate,
+    DateOnly DueDate,
+    DateOnly CalculatedForDate,
+    int OverdueDays,
+    decimal? BookValue,
+    decimal DailyRate,
+    decimal CapMultiplier,
+    decimal CalculatedAmount
+);
