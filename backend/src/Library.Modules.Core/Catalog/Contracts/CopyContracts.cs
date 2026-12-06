@@ -1,7 +1,12 @@
-using Library.Modules.Core.Catalog.Data;
 using MediatR;
 
 namespace Library.Modules.Core.Catalog.Contracts;
+
+/// <summary>TOT → Good | HONG_NHE → MinorDamage | HONG_NANG → MajorDamage | MAT → Lost</summary>
+public enum CopyCondition { Good, MinorDamage, MajorDamage, Lost }
+
+/// <summary>Physical availability status of a single copy.</summary>
+public enum CopyStatus { Available, Reserved, Borrowed, Maintenance, Lost, Inactive }
 
 public record BookInfo(int BookId, string Title, bool IsActive);
 public record GetBookInfosQuery(IReadOnlyCollection<int> BookIds) : IRequest<IReadOnlyDictionary<int, BookInfo>>;

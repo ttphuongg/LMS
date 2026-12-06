@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Library.Modules.Core.Catalog.Contracts;
 using Library.Modules.Core.Catalog.Data;
 using Library.Modules.Core.Catalog.Features.UpdateBookStatus;
 using Library.UnitTests.TestHelpers;

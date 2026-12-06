@@ -1,7 +1,6 @@
 using FluentValidation;
 using Library.Modules.Core.Billing.Contracts;
 using Library.Modules.Core.Catalog.Contracts;
-using Library.Modules.Core.Catalog.Data;
 using Library.Modules.Core.Circulation.Data;
 using Library.Modules.Core.Identity.Contracts;
 using Library.Modules.Core.Shared;

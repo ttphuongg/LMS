@@ -9,6 +9,7 @@ using System.Text.Json.Serialization;
 using FluentValidation;
 using Microsoft.Extensions.Caching.Memory;
 using Library.Modules.Core.Billing.Data;
+using Library.Modules.Core.Catalog.Contracts;
 using Library.Modules.Core.Catalog.Data;
 using Library.Modules.Core.Circulation.Data;
 using Library.Modules.Core.Identity.Data;
