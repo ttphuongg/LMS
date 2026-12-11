@@ -13,11 +13,13 @@ public sealed class ManageCopiesHandler : IRequestHandler<AddCopyRequest, ApiRes
 {
     private readonly CatalogDbContext _db;
     private readonly IValidator<AddCopyRequest> _validator;
+    private readonly ISender _sender;
 
-    public ManageCopiesHandler(CatalogDbContext db, IValidator<AddCopyRequest> validator)
+    public ManageCopiesHandler(CatalogDbContext db, IValidator<AddCopyRequest> validator, ISender sender)
     {
         _db = db;
         _validator = validator;
+        _sender = sender;
     }
 
     public async Task<ApiResponse<int>> Handle(AddCopyRequest request, CancellationToken ct)
@@ -60,6 +62,14 @@ public sealed class ManageCopiesHandler : IRequestHandler<AddCopyRequest, ApiRes
 
         _db.BookCopies.Add(copy);
         await _db.SaveChangesAsync(ct);
+
+        var assignedStatus = await _sender.Send(new AssignCopyToNextWaiterCommand(copy.BookId, copy.Id), ct);
+        if (assignedStatus != copy.Status)
+        {
+            copy.Status = assignedStatus;
+            copy.UpdatedAt = DateTime.UtcNow;
+            await _db.SaveChangesAsync(ct);
+        }
 
         return ApiResponse<int>.Ok(copy.Id);
     }
@@ -132,7 +142,13 @@ public sealed class UpdateCopyStatusHandler : IRequestHandler<UpdateCopyStatusRe
         }
 
         // ── Update status ─────────────────────────────────────────────────────
-        copy.Status = request.NewStatus;
+        var targetStatus = request.NewStatus;
+        if (targetStatus == CopyStatus.Available && copy.Status != CopyStatus.Available)
+        {
+            targetStatus = await _sender.Send(new AssignCopyToNextWaiterCommand(copy.BookId, copy.Id), ct);
+        }
+
+        copy.Status = targetStatus;
         copy.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(ct);
 

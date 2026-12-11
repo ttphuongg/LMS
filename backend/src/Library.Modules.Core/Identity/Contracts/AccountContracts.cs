@@ -25,3 +25,5 @@ public record GetAccountContactQuery(int AccountId) : IRequest<AccountContactDto
 public record GetAccountContactsQuery(IReadOnlyCollection<int> AccountIds) 
     : IRequest<IReadOnlyDictionary<int, AccountContactDto>>;
 
+public record GetActiveReaderIdsQuery() : IRequest<List<int>>;
+

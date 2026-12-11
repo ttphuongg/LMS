@@ -31,6 +31,9 @@ export function getNotificationTarget(
   }
 
   // Luồng dành cho Độc giả (Reader)
+  if (text.includes('sự kiện đặt trước') || text.includes('đặt trước sách mới')) {
+    return { path: '/events', label: 'Xem sự kiện đặt trước' }
+  }
   if (type === 'reserve') return { path: '/my-loans', label: 'Xem đặt mượn & mượn sách' }
   if (type === 'fine') return { path: '/my-fines', label: 'Xem phiếu phạt' }
   if (type === 'borrow' || type === 'return') return { path: '/my-loans', label: 'Xem sách đang mượn' }

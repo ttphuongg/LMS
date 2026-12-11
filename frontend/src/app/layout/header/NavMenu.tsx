@@ -74,6 +74,10 @@ export const NavMenu: React.FC<{ onHome: () => void }> = ({ onHome }) => {
             label: navLabel('Mượn & đặt mượn'),
           },
           {
+            key: '/events',
+            label: navLabel('Sự kiện sách mới'),
+          },
+          {
             key: '/my-fines',
             icon: <DollarOutlined style={{ color: '#8C2222' }} />,
             label: navLabel('Tiền phạt'),

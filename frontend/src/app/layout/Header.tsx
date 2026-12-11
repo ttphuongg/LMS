@@ -198,6 +198,15 @@ export const Header: React.FC = () => {
                   <Button
                     type="text"
                     block
+                    icon={<BookOutlined style={{ color: '#B08D3C' }} />}
+                    onClick={() => handleMobileNav('/events')}
+                    style={{ textAlign: 'left', color: '#FBF7EC', height: 42, fontSize: 15 }}
+                  >
+                    Sự kiện sách mới
+                  </Button>
+                  <Button
+                    type="text"
+                    block
                     icon={<DollarOutlined style={{ color: '#8C2222' }} />}
                     onClick={() => handleMobileNav('/my-fines')}
                     style={{ textAlign: 'left', color: '#FBF7EC', height: 42, fontSize: 15 }}

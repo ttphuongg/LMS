@@ -15,6 +15,7 @@ import {
   RollbackOutlined,
   ClockCircleOutlined,
   AppstoreOutlined,
+  CalendarOutlined,
 } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/features/identity'
@@ -133,6 +134,12 @@ export const Sidebar: React.FC = () => {
           icon: <ClockCircleOutlined />,
           label: 'Danh sách đặt mượn',
           onClick: () => handleNav('/admin/reservations'),
+        },
+        {
+          key: '/admin/events',
+          icon: <CalendarOutlined />,
+          label: 'Sự kiện đặt trước',
+          onClick: () => handleNav('/admin/events'),
         },
         {
           key: '/admin/renewals',
