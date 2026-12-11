@@ -68,7 +68,7 @@ public sealed class BorrowBookHandler : IRequestHandler<BorrowBookRequest, ApiRe
         if (copyInfos.Count != distinctCopyIds.Count)
             return ApiResponse<long>.Fail("Một hoặc nhiều bản sao sách không tồn tại.");
 
-        // Bản sao Reserved vẫn mượn được nếu chính độc giả này có đặt trước Ready còn hạn
+        // Bản sao Reserved vẫn mượn được nếu chính độc giả này có lượt đặt mượn Ready còn hạn
         var now = DateTime.UtcNow;
         var readyReservations = await _db.Reservations
             .Where(r => r.AccountId == request.AccountId

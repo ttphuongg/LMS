@@ -71,7 +71,7 @@ export const NavMenu: React.FC<{ onHome: () => void }> = ({ onHome }) => {
           {
             key: '/my-loans',
             icon: <ReadOutlined style={{ color: '#B08D3C' }} />,
-            label: navLabel('Mượn & đặt trước'),
+            label: navLabel('Mượn & đặt mượn'),
           },
           {
             key: '/my-fines',

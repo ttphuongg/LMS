@@ -85,7 +85,7 @@ export const LibraryPolicyModal: React.FC<LibraryPolicyModalProps> = ({
           CHƯƠNG I. PHẠM VI VÀ TÀI KHOẢN
         </Title>
         <Paragraph>
-          <Text strong>Điều 1. Phạm vi áp dụng:</Text> Quy định này áp dụng cho người sử dụng dịch vụ của Domus Libri qua website và tại quầy thủ thư; bao gồm đăng ký tài khoản, tra cứu, mượn, trả, gia hạn, đặt trước, phí phạt và xử lý thông tin cá nhân. Người dùng cần đọc và tích chọn đồng ý quy định trước khi hoàn tất đăng ký.
+          <Text strong>Điều 1. Phạm vi áp dụng:</Text> Quy định này áp dụng cho người sử dụng dịch vụ của Domus Libri qua website và tại quầy thủ thư; bao gồm đăng ký tài khoản, tra cứu, mượn, trả, gia hạn, đặt mượn, phí phạt và xử lý thông tin cá nhân. Người dùng cần đọc và tích chọn đồng ý quy định trước khi hoàn tất đăng ký.
         </Paragraph>
         <Paragraph>
           <Text strong>Điều 2. Đăng ký và xác thực:</Text> Bất kỳ cá nhân nào có địa chỉ email hợp lệ đều có thể đăng ký; mỗi người chỉ được sở hữu một tài khoản. Đăng ký phải xác thực email bằng mã OTP 6 chữ số. Người dùng chịu trách nhiệm cung cấp thông tin trung thực, bảo quản mật khẩu và thông báo ngay cho thư viện khi nghi ngờ tài khoản bị lộ.
@@ -98,7 +98,7 @@ export const LibraryPolicyModal: React.FC<LibraryPolicyModalProps> = ({
 
         {/* CHƯƠNG II */}
         <Title level={5} style={{ color: 'var(--primary)', marginTop: 0, marginBottom: 8 }}>
-          CHƯƠNG II. MƯỢN, TRẢ, GIA HẠN VÀ ĐẶT TRƯỚC
+          CHƯƠNG II. MƯỢN, TRẢ, GIA HẠN VÀ ĐẶT MƯỢN
         </Title>
         <Paragraph>
           <Text strong>Điều 4. Điều kiện và thời hạn mượn:</Text>
@@ -112,14 +112,14 @@ export const LibraryPolicyModal: React.FC<LibraryPolicyModalProps> = ({
           <Text strong>Điều 5. Gia hạn sách:</Text>
           <ul>
             <li>Mỗi lượt mượn được gia hạn tối đa <Tag color="cyan">03 lần</Tag>, mỗi lần thêm <Tag color="cyan">07 ngày</Tag>.</li>
-            <li>Chỉ chấp nhận gia hạn khi sách chưa bị quá hạn và không có người khác đang chờ đặt trước cuốn sách đó.</li>
+            <li>Chỉ chấp nhận gia hạn khi sách chưa bị quá hạn và không có người khác đang chờ đặt mượn cuốn sách đó.</li>
           </ul>
         </Paragraph>
         <Paragraph>
-          <Text strong>Điều 6. Đặt trước sách:</Text>
+          <Text strong>Điều 6. Đặt mượn sách:</Text>
           <ul>
-            <li>Chỉ cho phép đặt trước khi tất cả các bản sao của đầu sách đang được mượn hết.</li>
-            <li>Khi sách sẵn sàng tại quầy, thư viện gửi thông báo đến độc giả. Thời hạn giữ sách để đến nhận là <Tag color="orange">48 giờ</Tag>. Sau 48 giờ không đến nhận, yêu cầu đặt trước sẽ tự động hết hiệu lực.</li>
+            <li>Chỉ cho phép đặt mượn khi tất cả các bản sao của đầu sách đang được mượn hết.</li>
+            <li>Khi sách sẵn sàng tại quầy, thư viện gửi thông báo đến độc giả. Thời hạn giữ sách để đến nhận là <Tag color="orange">48 giờ</Tag>. Sau 48 giờ không đến nhận, yêu cầu đặt mượn sẽ tự động hết hiệu lực.</li>
           </ul>
         </Paragraph>
 

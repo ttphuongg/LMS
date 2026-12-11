@@ -193,7 +193,7 @@ export const Header: React.FC = () => {
                     onClick={() => handleMobileNav('/my-loans')}
                     style={{ textAlign: 'left', color: '#FBF7EC', height: 42, fontSize: 15 }}
                   >
-                    Mượn & đặt trước
+                    Mượn & đặt mượn
                   </Button>
                   <Button
                     type="text"

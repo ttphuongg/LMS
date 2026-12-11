@@ -125,7 +125,7 @@ public sealed class UpdateCopyStatusHandler : IRequestHandler<UpdateCopyStatusRe
         if (request.NewStatus != copy.Status)
         {
             if (copy.Status == CopyStatus.Reserved)
-                return ApiResponse<bool>.Fail("Bản sao đang được giữ cho yêu cầu đặt trước, vui lòng xử lý tại quầy đặt trước.");
+                return ApiResponse<bool>.Fail("Bản sao đang được giữ cho yêu cầu đặt mượn, vui lòng xử lý tại quầy đặt mượn.");
 
             if (await _sender.Send(new HasActiveLoanForCopyQuery(copy.Id), ct))
                 return ApiResponse<bool>.Fail("Không thể đổi trạng thái thủ công khi bản sao đang trong phiếu mượn hoạt động.");

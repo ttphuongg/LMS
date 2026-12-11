@@ -17,12 +17,12 @@ export function getNotificationTarget(
   const text = `${item.title || ''} ${item.content || item.message || ''}`.toLowerCase()
 
   if (isStaff) {
-    if (type === 'reserve') return { path: '/admin/reservations', label: 'Quản lý đặt trước' }
+    if (type === 'reserve') return { path: '/admin/reservations', label: 'Quản lý đặt mượn' }
     if (type === 'fine') return { path: '/admin/fines', label: 'Quản lý phiếu phạt' }
     if (type === 'borrow' || type === 'return') return { path: '/admin/loans', label: 'Quản lý mượn trả' }
 
     if (text.includes('gia hạn')) return { path: '/admin/renewals', label: 'Quản lý gia hạn' }
-    if (text.includes('đặt trước') || text.includes('giữ chỗ')) return { path: '/admin/reservations', label: 'Quản lý đặt trước' }
+    if (text.includes('đặt mượn') || text.includes('đặt trước') || text.includes('giữ chỗ')) return { path: '/admin/reservations', label: 'Quản lý đặt mượn' }
     if (text.includes('phạt') || text.includes('bồi hoàn')) return { path: '/admin/fines', label: 'Quản lý phiếu phạt' }
     if (text.includes('mượn') || text.includes('trả') || text.includes('quá hạn')) {
       return { path: '/admin/loans', label: 'Quản lý mượn trả' }
@@ -31,7 +31,7 @@ export function getNotificationTarget(
   }
 
   // Luồng dành cho Độc giả (Reader)
-  if (type === 'reserve') return { path: '/my-loans', label: 'Xem đặt trước & mượn sách' }
+  if (type === 'reserve') return { path: '/my-loans', label: 'Xem đặt mượn & mượn sách' }
   if (type === 'fine') return { path: '/my-fines', label: 'Xem phiếu phạt' }
   if (type === 'borrow' || type === 'return') return { path: '/my-loans', label: 'Xem sách đang mượn' }
 
@@ -39,6 +39,7 @@ export function getNotificationTarget(
     return { path: '/my-fines', label: 'Xem phiếu phạt' }
   }
   if (
+    text.includes('đặt mượn') ||
     text.includes('đặt trước') ||
     text.includes('giữ chỗ') ||
     text.includes('mượn') ||

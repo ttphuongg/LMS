@@ -27,13 +27,13 @@ public sealed class CancelReservationHandler : IRequestHandler<CancelReservation
         if (!val.IsValid) return ApiResponse<bool>.Fail(string.Join("; ", val.Errors.Select(e => e.ErrorMessage)));
 
         var res = await _db.Reservations.FirstOrDefaultAsync(r => r.Id == request.ReservationId, ct);
-        if (res == null) return ApiResponse<bool>.Fail("Đặt trước không tồn tại.");
+        if (res == null) return ApiResponse<bool>.Fail("Yêu cầu đặt mượn không tồn tại.");
 
         if (res.AccountId != request.AccountId && !request.IsStaff)
-            return ApiResponse<bool>.Fail("Bạn không có quyền hủy đặt trước này.");
+            return ApiResponse<bool>.Fail("Bạn không có quyền hủy yêu cầu đặt mượn này.");
 
         if (res.Status != ReservationStatus.Waiting && res.Status != ReservationStatus.Ready)
-            return ApiResponse<bool>.Fail("Không thể hủy đặt trước ở trạng thái hiện tại.");
+            return ApiResponse<bool>.Fail("Không thể hủy yêu cầu đặt mượn ở trạng thái hiện tại.");
 
         res.Status = ReservationStatus.Cancelled;
         res.CancelledAt = DateTime.UtcNow;

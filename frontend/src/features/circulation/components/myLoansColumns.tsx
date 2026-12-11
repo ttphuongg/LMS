@@ -119,10 +119,10 @@ export const historyLoanColumns: ColumnsType<LoanDetailDto> = [
   },
 ]
 
-/** Cột bảng "Đặt giữ chỗ của tôi". */
+/** Cột bảng "Đặt mượn của tôi". */
 export const buildReservationColumns = (onCancel: (id: string) => void): ColumnsType<ReservationDto> => [
   {
-    title: 'Tài liệu đặt trước',
+    title: 'Tài liệu đặt mượn',
     dataIndex: 'bookTitle',
     key: 'bookTitle',
     render: (title: string, record) => (
@@ -167,7 +167,7 @@ export const buildReservationColumns = (onCancel: (id: string) => void): Columns
     },
   },
   {
-    title: 'Hủy giữ chỗ',
+    title: 'Hủy đặt mượn',
     key: 'cancel',
     width: 110,
     render: (_, record) => {
@@ -177,7 +177,7 @@ export const buildReservationColumns = (onCancel: (id: string) => void): Columns
       }
       return (
         <Popconfirm
-          title="Hủy đặt trước cuốn sách này?"
+          title="Hủy đặt mượn cuốn sách này?"
           description="Bạn sẽ mất vị trí xếp hàng nhận tài liệu."
           onConfirm={() => onCancel(record.id)}
           okText="Đồng ý hủy"

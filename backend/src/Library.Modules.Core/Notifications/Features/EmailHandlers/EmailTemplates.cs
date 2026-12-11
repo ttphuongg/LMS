@@ -97,13 +97,13 @@ public static class EmailTemplates
     }
 
     /// <summary>
-    /// Kịch bản 1: Đặt trước sách thành công
+    /// Kịch bản 1: Đặt mượn sách thành công
     /// </summary>
     public static string ReservationCreated(string readerName, string bookTitle, bool isReady, DateTime? expiresAt, string appUrl)
     {
         var title = isReady 
-            ? "Sách đặt trước đã sẵn sàng tại quầy" 
-            : "Đăng ký giữ chỗ sách thành công";
+            ? "Sách đặt mượn đã sẵn sàng tại quầy" 
+            : "Đăng ký đặt mượn sách thành công";
 
         var badgeText = isReady ? "Sẵn sàng nhận sách" : "Đã vào hàng chờ";
         var badgeColor = isReady ? "#003D28" : "#854d0e"; // Xanh đậm hoặc Vàng đất
@@ -119,7 +119,7 @@ public static class EmailTemplates
                 Xin chào <strong>{WebUtility.HtmlEncode(readerName)}</strong>,
             </p>
             <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
-                Cuốn sách <strong>"{WebUtility.HtmlEncode(bookTitle)}"</strong> mà bạn vừa đặt trước hiện đã có sẵn một bản sao tại quầy tiếp đón của thư viện.
+                Cuốn sách <strong>"{WebUtility.HtmlEncode(bookTitle)}"</strong> mà bạn vừa đặt mượn hiện đã có sẵn một bản sao tại quầy tiếp đón của thư viện.
             </p>
             <div style="background-color: #f9f6f0; border: 1px solid #e5dfd5; border-radius: 6px; padding: 16px; margin: 20px 0;">
                 <p style="margin: 0 0 8px 0; font-size: 14px; color: #374151;"><strong>Tác phẩm:</strong> {WebUtility.HtmlEncode(bookTitle)}</p>
@@ -135,7 +135,7 @@ public static class EmailTemplates
                 Xin chào <strong>{WebUtility.HtmlEncode(readerName)}</strong>,
             </p>
             <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
-                Bạn đã đăng ký giữ chỗ thành công cho tác phẩm <strong>"{WebUtility.HtmlEncode(bookTitle)}"</strong>.
+                Bạn đã đăng ký đặt mượn thành công cho tác phẩm <strong>"{WebUtility.HtmlEncode(bookTitle)}"</strong>.
             </p>
             <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
                 Hiện tại tất cả các bản sao của cuốn sách này đang được mượn bởi các bạn đọc khác. Hệ thống đã đưa bạn vào hàng đợi ưu tiên.
@@ -144,7 +144,7 @@ public static class EmailTemplates
             note = "Ngay khi có độc giả hoàn trả bản sao về thư viện, hệ thống sẽ tự động gán sách và gửi email thông báo kèm thời hạn nhận sách cho bạn.";
         }
 
-        return WrapLayout(title, badgeText, badgeColor, body, "Quản lý phiếu đặt trước", $"{appUrl.TrimEnd('/')}/my-loans", note);
+        return WrapLayout(title, badgeText, badgeColor, body, "Quản lý phiếu đặt mượn", $"{appUrl.TrimEnd('/')}/my-loans", note);
     }
 
     /// <summary>
@@ -170,7 +170,7 @@ public static class EmailTemplates
             </p>
         </div>
         <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
-            Trong thời gian bị khóa, các quyền mượn sách mới, gia hạn sách và đặt trước sách của bạn sẽ tạm thời bị ngưng kích hoạt.
+            Trong thời gian bị khóa, các quyền mượn sách mới, gia hạn sách và đặt mượn sách của bạn sẽ tạm thời bị ngưng kích hoạt.
         </p>
         """;
 
@@ -200,7 +200,7 @@ public static class EmailTemplates
             <p style="margin: 0; font-size: 14px; color: #b45309;"><strong>Ngày hạn trả:</strong> {dueDate:dd/MM/yyyy} (Còn {daysUntilDue} ngày)</p>
         </div>
         <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
-            Nếu bạn vẫn còn nhu cầu tiếp tục đọc, bạn có thể thực hiện <strong>Gia hạn sách trực tuyến</strong> ngay trên website nếu cuốn sách chưa có người khác đặt trước.
+            Nếu bạn vẫn còn nhu cầu tiếp tục đọc, bạn có thể thực hiện <strong>Gia hạn sách trực tuyến</strong> ngay trên website nếu cuốn sách chưa có người khác đặt mượn.
         </p>
         """;
 

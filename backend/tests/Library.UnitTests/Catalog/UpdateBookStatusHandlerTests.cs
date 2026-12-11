@@ -61,7 +61,7 @@ public class UpdateBookStatusHandlerTests
 
         // Assert
         result.Success.Should().BeFalse();
-        result.Error.Should().Contain("Không thể ngừng lưu hành đầu sách đang có bản sao được mượn hoặc đặt trước");
+        result.Error.Should().Contain("Không thể ngừng lưu hành đầu sách đang có bản sao được mượn hoặc đặt mượn");
 
         var bookInDb = await _db.Books.FindAsync(book.Id);
         bookInDb!.Status.Should().Be(BookStatus.Active);

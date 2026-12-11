@@ -54,11 +54,11 @@ export const MyLoansPage: React.FC = () => {
     })
   })
 
-  // Hủy đặt trước và reload để đồng bộ trạng thái Cancelled từ DB
+  // Hủy đặt mượn và reload để đồng bộ trạng thái Cancelled từ DB
   const handleCancelReservation = async (id: string) => {
     try {
       await circulationApi.cancelReservation(id)
-      message.success('Đã hủy phiếu đặt giữ chỗ thành công')
+      message.success('Đã hủy yêu cầu đặt mượn thành công')
       await fetchData()
     } catch (err: unknown) {
       message.error(getErrorMessage(err, 'Lỗi khi hủy đặt chỗ'))
@@ -78,8 +78,8 @@ export const MyLoansPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        title="Sách Mượn & Đặt Trước Của Tôi"
-        subtitle="Theo dõi thời hạn các tài liệu đang giữ, yêu cầu gia hạn và hủy giữ chỗ sách"
+        title="Sách Mượn & Đặt Mượn Của Tôi"
+        subtitle="Theo dõi thời hạn các tài liệu đang giữ, yêu cầu gia hạn và hủy đặt mượn sách"
         breadcrumbs={[
           { title: 'Trang chủ', href: '/' },
           { title: 'Sách mượn của tôi' },
@@ -135,7 +135,7 @@ export const MyLoansPage: React.FC = () => {
         />
       </Card>
 
-      {/* Khu vực Đặt trước của tôi */}
+      {/* Khu vực Đặt mượn của tôi */}
       <Card className="catalog-card" style={cardStyle}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', marginBottom: 'var(--sp-4)' }}>
           <ClockCircleOutlined style={{ fontSize: 20, color: 'var(--accent)' }} />
@@ -147,7 +147,7 @@ export const MyLoansPage: React.FC = () => {
               margin: 0,
             }}
           >
-            Danh Sách Đặt Giữ Chỗ Của Tôi ({reservations.length})
+            Danh Sách Đặt Mượn Của Tôi ({reservations.length})
           </h3>
         </div>
 
@@ -158,7 +158,7 @@ export const MyLoansPage: React.FC = () => {
           pagination={false}
           bordered
           scroll={{ x: 750 }}
-          locale={{ emptyText: 'Bạn không có yêu cầu đặt trước sách nào đang chờ.' }}
+          locale={{ emptyText: 'Bạn không có yêu cầu đặt mượn sách nào đang chờ.' }}
         />
       </Card>
 

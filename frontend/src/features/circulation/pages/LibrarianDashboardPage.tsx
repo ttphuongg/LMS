@@ -56,7 +56,7 @@ export const LibrarianDashboardPage: React.FC = () => {
           tone="warning"
         />
         <DeskTile
-          label="Đặt trước sẵn sàng giao"
+          label="Đặt mượn sẵn sàng giao"
           value={data.readyTotalCount}
           sub={data.waiting > 0 ? `${data.waiting} lượt khác đang chờ sách` : 'cuốn đang giữ tại quầy'}
           to="/admin/reservations"
@@ -97,7 +97,7 @@ export const LibrarianDashboardPage: React.FC = () => {
         </DeskPanel>
 
         <DeskPanel
-          title="Đặt trước sẵn sàng giao"
+          title="Đặt mượn sẵn sàng giao"
           to="/admin/reservations"
           total={data.readyTotalCount}
           loading={loading}

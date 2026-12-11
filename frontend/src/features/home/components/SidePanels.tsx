@@ -78,7 +78,7 @@ export const LibraryInfoPanel: React.FC<LibraryInfoPanelProps> = ({ totalBooks, 
       )}
       <dt>Mượn tối đa</dt>
       <dd>{LIBRARY_RULES.maxConcurrentLoans} cuốn</dd>
-      <dt>Đặt trước tối đa</dt>
+      <dt>Đặt mượn tối đa</dt>
       <dd>{LIBRARY_RULES.maxConcurrentReservations} cuốn</dd>
       <dt>Thời hạn mượn</dt>
       <dd>{LIBRARY_RULES.standardBorrowDays} ngày</dd>
@@ -86,7 +86,7 @@ export const LibraryInfoPanel: React.FC<LibraryInfoPanelProps> = ({ totalBooks, 
       <dd>
         {LIBRARY_RULES.maxRenewTimes} lần, mỗi lần +{LIBRARY_RULES.renewalExtensionDays} ngày
       </dd>
-      <dt>Giữ sách đặt trước</dt>
+      <dt>Giữ sách đặt mượn</dt>
       <dd>{LIBRARY_RULES.reservationHoldHours} giờ</dd>
       <dt>Phạt trả muộn</dt>
       <dd>{formatCurrency(LIBRARY_RULES.finePerDayVND)}/ngày</dd>

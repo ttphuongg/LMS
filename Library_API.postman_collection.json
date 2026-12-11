@@ -1310,11 +1310,11 @@
       ]
     },
     {
-      "name": "7. Circulation - Đặt trước sách (Reservations)",
-      "description": "Nghiệp vụ giữ chỗ sách: đặt trước, danh sách chờ, hủy đặt trước",
+      "name": "7. Circulation - Đặt mượn sách (Reservations)",
+      "description": "Nghiệp vụ giữ chỗ sách: đặt mượn, danh sách chờ, hủy đặt mượn",
       "item": [
         {
-          "name": "7.1 Đặt trước đầu sách (Reserve Book - Reader/Staff)",
+          "name": "7.1 Đặt mượn đầu sách (Reserve Book - Reader/Staff)",
           "event": [
             {
               "listen": "test",
@@ -1366,7 +1366,7 @@
           }
         },
         {
-          "name": "7.2 Danh sách đặt trước của tôi (Get My Reservations - Reader)",
+          "name": "7.2 Danh sách đặt mượn của tôi (Get My Reservations - Reader)",
           "request": {
             "auth": {
               "type": "bearer",
@@ -1394,7 +1394,7 @@
           }
         },
         {
-          "name": "7.3 Tất cả yêu cầu đặt trước (Get All Reservations - Staff)",
+          "name": "7.3 Tất cả yêu cầu đặt mượn (Get All Reservations - Staff)",
           "request": {
             "auth": {
               "type": "bearer",
@@ -1438,7 +1438,7 @@
           }
         },
         {
-          "name": "7.4 Hủy đặt trước sách (Cancel Reservation)",
+          "name": "7.4 Hủy đặt mượn sách (Cancel Reservation)",
           "request": {
             "auth": {
               "type": "bearer",

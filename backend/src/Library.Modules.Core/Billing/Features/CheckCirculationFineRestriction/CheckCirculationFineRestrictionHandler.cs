@@ -44,7 +44,7 @@ public sealed class CheckCirculationFineRestrictionHandler
         if (overdueFines.Count == 0)
         {
             // Các khoản phạt chưa quá hạn thanh toán (hoặc vẫn đang trong thời gian ân hạn 1-3 ngày)
-            // -> Người dùng VẪN ĐƯỢC mượn và đặt trước sách bình thường
+            // -> Người dùng VẪN ĐƯỢC mượn sách và đặt mượn bình thường
             return new CirculationFineRestrictionResult(false, null, 0, 0);
         }
 
@@ -54,7 +54,7 @@ public sealed class CheckCirculationFineRestrictionHandler
 
         var reason = $"Bạn đang có {overdueFines.Count} khoản phạt đã quá hạn thanh toán {maxDaysOverdue} ngày " +
                      $"(tổng nợ quá hạn: {totalOverdueAmount:N0} đ). " +
-                     $"Chức năng mượn và đặt trước sách tạm thời bị khóa. " +
+                     $"Chức năng mượn sách và đặt mượn tạm thời bị khóa. " +
                      $"Vui lòng thanh toán tại mục 'Phiếu phạt của tôi' để mở khóa chức năng.";
 
         return new CirculationFineRestrictionResult(

@@ -131,7 +131,7 @@ export const Sidebar: React.FC = () => {
         {
           key: '/admin/reservations',
           icon: <ClockCircleOutlined />,
-          label: 'Danh sách đặt trước',
+          label: 'Danh sách đặt mượn',
           onClick: () => handleNav('/admin/reservations'),
         },
         {

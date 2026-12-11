@@ -47,7 +47,7 @@ public class ReserveBookHandlerTests
             .Returns(new Dictionary<int, BookInfo> { [10] = new BookInfo(10, "Clean Architecture", true) });
 
         _sender.Send(Arg.Is<CheckCirculationFineRestrictionQuery>(q => q.AccountId == 1), Arg.Any<CancellationToken>())
-            .Returns(new CirculationFineRestrictionResult(true, "Tài khoản của bạn đang bị khóa chức năng đặt trước do có khoản phạt quá hạn thanh toán."));
+            .Returns(new CirculationFineRestrictionResult(true, "Tài khoản của bạn đang bị khóa chức năng đặt mượn do có khoản phạt quá hạn thanh toán."));
 
         var handler = new ReserveBookHandler(db, _sender, new ReserveBookValidator(), _mediator);
         var request = new ReserveBookRequest(1, 10);
@@ -90,7 +90,7 @@ public class ReserveBookHandlerTests
 
         // Assert
         result.Success.Should().BeFalse();
-        result.Error.Should().Contain("Bạn đã có một yêu cầu đặt trước đang chờ hoặc sẵn sàng nhận");
+        result.Error.Should().Contain("Bạn đã có một yêu cầu đặt mượn đang chờ hoặc sẵn sàng nhận");
     }
 
     [Fact]

@@ -37,7 +37,7 @@ public sealed class ReserveBookHandler : IRequestHandler<ReserveBookRequest, Api
             return ApiResponse<long>.Fail("Tài khoản không tồn tại.");
 
         if (!account.IsActive || account.Status == "Locked" || account.Status == "Inactive")
-            return ApiResponse<long>.Fail("Tài khoản bị khóa hoặc không hoạt động, không thể đặt trước hoặc mượn sách.");
+            return ApiResponse<long>.Fail("Tài khoản bị khóa hoặc không hoạt động, không thể đặt mượn hoặc mượn sách.");
 
         var books = await _sender.Send(new GetBookInfosQuery([request.BookId]), ct);
         if (!books.TryGetValue(request.BookId, out var bookInfo))
@@ -52,21 +52,21 @@ public sealed class ReserveBookHandler : IRequestHandler<ReserveBookRequest, Api
             d.Status == LoanDetailStatus.Borrowing &&
             (d.DueDate != null ? d.DueDate < today : d.LoanSlip.DueDate < today), ct);
         if (hasOverdue)
-            return ApiResponse<long>.Fail("Bạn đang có sách quá hạn trả. Chức năng đặt trước tạm thời bị khóa cho đến khi hoàn trả sách quá hạn.");
+            return ApiResponse<long>.Fail("Bạn đang có sách quá hạn trả. Chức năng đặt mượn tạm thời bị khóa cho đến khi hoàn trả sách quá hạn.");
 
         // Kiểm tra hóa đơn phạt quá hạn thanh toán (ân hạn 1-3 ngày, mặc định 2 ngày)
         var fineRestriction = await _sender.Send(new CheckCirculationFineRestrictionQuery(request.AccountId, GraceDays: 2), ct);
         if (fineRestriction.IsRestricted)
-            return ApiResponse<long>.Fail(fineRestriction.Reason ?? "Tài khoản của bạn đang bị khóa chức năng đặt trước do có khoản phạt quá hạn thanh toán.");
+            return ApiResponse<long>.Fail(fineRestriction.Reason ?? "Tài khoản của bạn đang bị khóa chức năng đặt mượn do có khoản phạt quá hạn thanh toán.");
 
-        // ── Giới hạn số lượng đặt trước (Tối đa 3 yêu cầu đang hoạt động: Waiting hoặc Ready) ──
+        // ── Giới hạn số lượng đặt mượn (Tối đa 3 yêu cầu đang hoạt động: Waiting hoặc Ready) ──
         const int MaxActiveReservations = 3;
         var activeReservationsCount = await _db.Reservations.CountAsync(r =>
             r.AccountId == request.AccountId &&
             (r.Status == ReservationStatus.Waiting || r.Status == ReservationStatus.Ready), ct);
         if (activeReservationsCount >= MaxActiveReservations)
             return ApiResponse<long>.Fail(
-                $"Bạn đã đạt giới hạn tối đa {MaxActiveReservations} yêu cầu đặt trước sách đang hoạt động (đang chờ hoặc sẵn sàng nhận). Vui lòng hoàn tất nhận sách hoặc hủy bớt yêu cầu trước khi đặt thêm.");
+                $"Bạn đã đạt giới hạn tối đa {MaxActiveReservations} yêu cầu đặt mượn sách đang hoạt động (đang chờ hoặc sẵn sàng nhận). Vui lòng hoàn tất nhận sách hoặc hủy bớt yêu cầu trước khi đặt thêm.");
 
         var alreadyReserved = await _db.Reservations.AnyAsync(r =>
             r.AccountId == request.AccountId &&
@@ -74,7 +74,7 @@ public sealed class ReserveBookHandler : IRequestHandler<ReserveBookRequest, Api
             (r.Status == ReservationStatus.Waiting || r.Status == ReservationStatus.Ready), ct);
 
         if (alreadyReserved)
-            return ApiResponse<long>.Fail("Bạn đã có một yêu cầu đặt trước đang chờ hoặc sẵn sàng nhận cho cuốn sách này.");
+            return ApiResponse<long>.Fail("Bạn đã có một yêu cầu đặt mượn đang chờ hoặc sẵn sàng nhận cho cuốn sách này.");
 
         var activeBorrowedCopyIds = await _db.LoanSlipDetails
             .Where(d => d.LoanSlip.AccountId == request.AccountId && d.Status == LoanDetailStatus.Borrowing)
@@ -86,7 +86,7 @@ public sealed class ReserveBookHandler : IRequestHandler<ReserveBookRequest, Api
         {
             var borrowedCopies = await _sender.Send(new GetCopyInfosQuery(activeBorrowedCopyIds), ct);
             if (borrowedCopies.Values.Any(c => c.BookId == request.BookId))
-                return ApiResponse<long>.Fail("Bạn đang mượn một bản sao của cuốn sách này, không thể đặt trước thêm.");
+                return ApiResponse<long>.Fail("Bạn đang mượn một bản sao của cuốn sách này, không thể đặt mượn thêm.");
         }
 
         CopyInfo? assignedCopy = null;
@@ -95,7 +95,7 @@ public sealed class ReserveBookHandler : IRequestHandler<ReserveBookRequest, Api
         {
             var copyInfo = await _sender.Send(new FindAvailableCopyQuery(request.BookId, request.BookCopyId.Value), ct);
             if (copyInfo == null || copyInfo.CopyId != request.BookCopyId.Value)
-                return ApiResponse<long>.Fail("Bản sao sách không sẵn sàng để đặt trước.");
+                return ApiResponse<long>.Fail("Bản sao sách không sẵn sàng để đặt mượn.");
 
             var setOk = await _sender.Send(new SetCopyStatusCommand(copyInfo.CopyId, CopyStatus.Available, CopyStatus.Reserved), ct);
             if (!setOk)
