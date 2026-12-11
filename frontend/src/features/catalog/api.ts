@@ -191,6 +191,7 @@ export const catalogApi = {
       coverImageUrl: data.coverImageUrl || null,
       authorIds,
       categoryIds,
+      initialStatus: data.initialStatus ?? null,
     }
 
     const res = await apiClient.post<ApiResponse<number>>('/api/catalog/books', payload)

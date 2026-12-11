@@ -24,7 +24,9 @@ import {
   PlusOutlined,
   SendOutlined,
   StopOutlined,
+  EditOutlined,
 } from '@ant-design/icons'
+import { useSearchParams } from 'react-router-dom'
 import dayjs from 'dayjs'
 import { catalogApi, type BookDto } from '@/features/catalog'
 import { PageHeader } from '@/shared/components/PageHeader'
@@ -40,11 +42,15 @@ interface EventBookRowInput {
 }
 
 export const AdminEventsPage: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams()
   const [events, setEvents] = useState<BookLaunchEventDto[]>([])
   const [loading, setLoading] = useState(true)
   const [createOpen, setCreateOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [actionLoadingId, setActionLoadingId] = useState<number | null>(null)
+
+  const [scheduleEvent, setScheduleEvent] = useState<BookLaunchEventDto | null>(null)
+  const [scheduleSubmitting, setScheduleSubmitting] = useState(false)
 
   const [booksCatalog, setBooksCatalog] = useState<BookDto[]>([])
   const [selectedBooks, setSelectedBooks] = useState<EventBookRowInput[]>([])
@@ -54,6 +60,7 @@ export const AdminEventsPage: React.FC = () => {
   const [preOrdersLoading, setPreOrdersLoading] = useState(false)
 
   const [form] = Form.useForm()
+  const [scheduleForm] = Form.useForm()
 
   const loadEvents = useCallback(async () => {
     try {
@@ -71,16 +78,64 @@ export const AdminEventsPage: React.FC = () => {
     loadEvents()
   }, [loadEvents])
 
-  const openCreateModal = async () => {
+  const openCreateModal = useCallback(async (preselectBookId?: number) => {
     form.resetFields()
     form.setFieldsValue({ publishNow: true })
-    setSelectedBooks([])
+    setSelectedBooks(preselectBookId ? [{ bookId: preselectBookId, maxPreOrders: 5 }] : [])
     setCreateOpen(true)
     try {
       const res = await catalogApi.getBooks({ page: 1, pageSize: 100, includeInactive: true })
       setBooksCatalog(res.items)
     } catch {
       // ignore if catalog preload fails
+    }
+  }, [form])
+
+  useEffect(() => {
+    const rawId = searchParams.get('addBookId')
+    if (rawId) {
+      const parsed = Number(rawId)
+      if (!isNaN(parsed) && parsed > 0) {
+        openCreateModal(parsed)
+      }
+      setSearchParams({}, { replace: true })
+    }
+  }, [searchParams, setSearchParams, openCreateModal])
+
+  const openScheduleModal = (ev: BookLaunchEventDto) => {
+    setScheduleEvent(ev)
+    scheduleForm.setFieldsValue({
+      timeRange: ev.startAt && ev.endAt ? [dayjs(ev.startAt), dayjs(ev.endAt)] : undefined,
+      expectedReleaseDate: ev.expectedReleaseDate ? dayjs(ev.expectedReleaseDate) : undefined,
+      note: '',
+    })
+  }
+
+  const handleScheduleSubmit = async () => {
+    if (!scheduleEvent) return
+    try {
+      const values = await scheduleForm.validateFields()
+      const range = values.timeRange as [dayjs.Dayjs, dayjs.Dayjs] | undefined
+      setScheduleSubmitting(true)
+      await circulationApi.updateEventSchedule(scheduleEvent.id, {
+        startAt: range?.[0] ? range[0].toISOString() : null,
+        endAt: range?.[1] ? range[1].toISOString() : null,
+        expectedReleaseDate: values.expectedReleaseDate
+          ? (values.expectedReleaseDate as dayjs.Dayjs).format('YYYY-MM-DD')
+          : null,
+        note: values.note || null,
+      })
+      message.success(
+        scheduleEvent.status === 'Published'
+          ? 'Đã cập nhật lịch sự kiện và gửi thông báo tới các bạn đọc đã đặt trước!'
+          : 'Đã cập nhật lịch sự kiện.',
+      )
+      setScheduleEvent(null)
+      await loadEvents()
+    } catch (err: unknown) {
+      message.error(getErrorMessage(err, 'Không thể cập nhật lịch sự kiện'))
+    } finally {
+      setScheduleSubmitting(false)
     }
   }
 
@@ -243,6 +298,16 @@ export const AdminEventsPage: React.FC = () => {
             >
               Hàng chờ FIFO
             </Button>
+            {(r.status === 'Draft' || r.status === 'Published') && (
+              <Button
+                size="small"
+                icon={<EditOutlined />}
+                onClick={() => openScheduleModal(r)}
+                style={radiusStyle}
+              >
+                Đổi lịch
+              </Button>
+            )}
             {r.status === 'Draft' && (
               <Popconfirm
                 title="Công bố sự kiện này?"
@@ -339,7 +404,7 @@ export const AdminEventsPage: React.FC = () => {
           { title: 'Sự kiện đặt trước' },
         ]}
         extra={
-          <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal} style={primaryButtonStyle}>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => openCreateModal()} style={primaryButtonStyle}>
             Tạo sự kiện mới
           </Button>
         }
@@ -470,6 +535,28 @@ export const AdminEventsPage: React.FC = () => {
           locale={{ emptyText: 'Chưa có bạn đọc nào đăng ký đặt trước trong sự kiện này.' }}
         />
       </Drawer>
+
+      <Modal
+        title={scheduleEvent ? `Đổi lịch sự kiện — ${scheduleEvent.title}` : 'Đổi lịch sự kiện'}
+        open={Boolean(scheduleEvent)}
+        onOk={handleScheduleSubmit}
+        onCancel={() => setScheduleEvent(null)}
+        confirmLoading={scheduleSubmitting}
+        okText="Lưu thay đổi & Thông báo"
+        cancelText="Hủy"
+      >
+        <Form form={scheduleForm} layout="vertical" style={{ marginTop: 12 }}>
+          <Form.Item name="timeRange" label="Thời gian mở đăng ký">
+            <DatePicker.RangePicker showTime format="DD/MM/YYYY HH:mm" style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="expectedReleaseDate" label="Ngày dự kiến sách về kho mới">
+            <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name="note" label="Lý do / Ghi chú gửi bạn đọc">
+            <Input.TextArea rows={3} placeholder="Ví dụ: Sách về trễ hơn dự kiến 3 ngày do vận chuyển..." />
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   )
 }

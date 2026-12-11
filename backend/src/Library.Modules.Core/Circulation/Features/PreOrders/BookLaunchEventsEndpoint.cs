@@ -87,7 +87,25 @@ public static class BookLaunchEventsEndpoint
             .WithTags("Circulation Events")
             .WithSummary("List FIFO pre-orders for a book launch event (Staff only)")
             .RequireAuthorization("StaffOnly");
+
+        app.MapPatch("/api/circulation/events/{id:long}/schedule",
+            async (long id, UpdateScheduleBody body, IMediator mediator, CancellationToken ct) =>
+            {
+                var result = await mediator.Send(new UpdateBookLaunchEventScheduleRequest(
+                    id, body.StartAt, body.EndAt, body.ExpectedReleaseDate, body.Note), ct);
+                return Results.Ok(result);
+            })
+            .WithTags("Circulation Events")
+            .WithSummary("Update event schedule / expected release date and notify waiting readers (Staff only)")
+            .RequireAuthorization("StaffOnly");
     }
+
+    public record UpdateScheduleBody(
+        DateTime? StartAt,
+        DateTime? EndAt,
+        DateOnly? ExpectedReleaseDate,
+        string? Note
+    );
 
     public record CreateEventBody(
         string Title,

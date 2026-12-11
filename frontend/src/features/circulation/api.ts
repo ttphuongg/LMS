@@ -386,6 +386,13 @@ export const circulationApi = {
     await apiClient.post<ApiResponse>(`/api/circulation/events/${id}/close`)
   },
 
+  updateEventSchedule: async (
+    id: string | number,
+    data: { startAt?: string | null; endAt?: string | null; expectedReleaseDate?: string | null; note?: string | null },
+  ): Promise<void> => {
+    await apiClient.patch<ApiResponse>(`/api/circulation/events/${id}/schedule`, data)
+  },
+
   getEventPreOrders: async (id: string | number): Promise<EventPreOrderDto[]> => {
     const res = await apiClient.get<ApiResponse<EventPreOrderDto[]>>(`/api/circulation/events/${id}/pre-orders`)
     return res.data.data || []

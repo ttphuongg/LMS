@@ -1,5 +1,6 @@
 using FluentValidation;
 using Library.Modules.Core.Catalog.Contracts;
+using Library.Modules.Core.Circulation.Contracts;
 using Library.Modules.Core.Circulation.Data;
 using Library.Modules.Core.Identity.Contracts;
 using Library.Modules.Core.Shared;
@@ -457,6 +458,107 @@ public sealed class GetEventPreOrdersHandler
         }).ToList();
 
         return ApiResponse<List<EventPreOrderDto>>.Ok(items);
+    }
+}
+
+public record UpdateBookLaunchEventScheduleRequest(
+    long EventId,
+    DateTime? StartAt,
+    DateTime? EndAt,
+    DateOnly? ExpectedReleaseDate,
+    string? Note
+) : IRequest<ApiResponse<bool>>, ITransactionalCommand;
+
+public sealed class UpdateBookLaunchEventScheduleValidator : AbstractValidator<UpdateBookLaunchEventScheduleRequest>
+{
+    public UpdateBookLaunchEventScheduleValidator()
+    {
+        RuleFor(x => x.Note)
+            .MaximumLength(500).WithMessage("Ghi chú tối đa 500 ký tự.");
+
+        RuleFor(x => x)
+            .Must(x => !x.StartAt.HasValue || !x.EndAt.HasValue || x.EndAt.Value > x.StartAt.Value)
+            .WithMessage("Thời gian kết thúc sự kiện phải sau thời gian bắt đầu.");
+    }
+}
+
+public sealed class UpdateBookLaunchEventScheduleHandler
+    : IRequestHandler<UpdateBookLaunchEventScheduleRequest, ApiResponse<bool>>
+{
+    private readonly CirculationDbContext _db;
+    private readonly IMediator _mediator;
+    private readonly IValidator<UpdateBookLaunchEventScheduleRequest> _validator;
+
+    public UpdateBookLaunchEventScheduleHandler(
+        CirculationDbContext db,
+        IMediator mediator,
+        IValidator<UpdateBookLaunchEventScheduleRequest> validator)
+    {
+        _db = db;
+        _mediator = mediator;
+        _validator = validator;
+    }
+
+    public async Task<ApiResponse<bool>> Handle(UpdateBookLaunchEventScheduleRequest request, CancellationToken ct)
+    {
+        var validation = await _validator.ValidateAsync(request, ct);
+        if (!validation.IsValid)
+            return ApiResponse<bool>.Fail(string.Join("; ", validation.Errors.Select(e => e.ErrorMessage)));
+
+        var ev = await _db.BookLaunchEvents.FirstOrDefaultAsync(e => e.Id == request.EventId, ct);
+        if (ev is null)
+            return ApiResponse<bool>.Fail($"Không tìm thấy sự kiện #{request.EventId}.");
+
+        if (ev.Status == BookLaunchEventStatus.Closed || ev.Status == BookLaunchEventStatus.Cancelled)
+            return ApiResponse<bool>.Fail("Không thể thay đổi thời gian của sự kiện đã đóng hoặc đã hủy.");
+
+        ev.StartAt = request.StartAt;
+        ev.EndAt = request.EndAt;
+        ev.ExpectedReleaseDate = request.ExpectedReleaseDate;
+        await _db.SaveChangesAsync(ct);
+
+        if (ev.Status == BookLaunchEventStatus.Published)
+        {
+            await _mediator.Publish(new BookLaunchEventScheduleUpdatedEvent(
+                ev.Id,
+                ev.Title,
+                ev.StartAt,
+                ev.EndAt,
+                ev.ExpectedReleaseDate,
+                request.Note), ct);
+        }
+
+        return ApiResponse<bool>.Ok(true);
+    }
+}
+
+public sealed class GetWaitingPreOrderAccountIdsHandler
+    : IRequestHandler<GetWaitingPreOrderAccountIdsQuery, List<int>>
+{
+    private readonly CirculationDbContext _db;
+    public GetWaitingPreOrderAccountIdsHandler(CirculationDbContext db) => _db = db;
+
+    public async Task<List<int>> Handle(GetWaitingPreOrderAccountIdsQuery request, CancellationToken ct)
+    {
+        return await _db.PreOrders
+            .AsNoTracking()
+            .Where(p => p.EventId == request.EventId && p.Status == PreOrderStatus.Waiting)
+            .Select(p => p.AccountId)
+            .Distinct()
+            .ToListAsync(ct);
+    }
+}
+
+public sealed class GetActiveLoanCountHandler : IRequestHandler<GetActiveLoanCountQuery, int>
+{
+    private readonly CirculationDbContext _db;
+    public GetActiveLoanCountHandler(CirculationDbContext db) => _db = db;
+
+    public async Task<int> Handle(GetActiveLoanCountQuery request, CancellationToken ct)
+    {
+        return await _db.LoanSlipDetails
+            .AsNoTracking()
+            .CountAsync(d => d.LoanSlip.AccountId == request.AccountId && d.Status == LoanDetailStatus.Borrowing, ct);
     }
 }
 

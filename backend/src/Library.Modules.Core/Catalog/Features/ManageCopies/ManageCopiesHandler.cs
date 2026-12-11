@@ -31,8 +31,8 @@ public sealed class ManageCopiesHandler : IRequestHandler<AddCopyRequest, ApiRes
                 string.Join("; ", validation.Errors.Select(e => e.ErrorMessage)));
 
         // ── Verify book exists ────────────────────────────────────────────────
-        var bookExists = await _db.Books.AnyAsync(b => b.Id == request.BookId, ct);
-        if (!bookExists)
+        var book = await _db.Books.FirstOrDefaultAsync(b => b.Id == request.BookId, ct);
+        if (book is null)
             return ApiResponse<int>.Fail($"Sách với Id = {request.BookId} không tồn tại.");
 
         // ── Check barcode uniqueness ──────────────────────────────────────────
@@ -68,6 +68,11 @@ public sealed class ManageCopiesHandler : IRequestHandler<AddCopyRequest, ApiRes
         {
             copy.Status = assignedStatus;
             copy.UpdatedAt = DateTime.UtcNow;
+            if (assignedStatus == CopyStatus.Reserved && book.Status == BookStatus.Inactive)
+            {
+                book.Status = BookStatus.Active;
+                book.UpdatedAt = DateTime.UtcNow;
+            }
             await _db.SaveChangesAsync(ct);
         }
 
@@ -150,6 +155,15 @@ public sealed class UpdateCopyStatusHandler : IRequestHandler<UpdateCopyStatusRe
 
         copy.Status = targetStatus;
         copy.UpdatedAt = DateTime.UtcNow;
+        if (targetStatus == CopyStatus.Reserved)
+        {
+            var book = await _db.Books.FirstOrDefaultAsync(b => b.Id == copy.BookId, ct);
+            if (book is not null && book.Status == BookStatus.Inactive)
+            {
+                book.Status = BookStatus.Active;
+                book.UpdatedAt = DateTime.UtcNow;
+            }
+        }
         await _db.SaveChangesAsync(ct);
 
         return ApiResponse<bool>.Ok(true);

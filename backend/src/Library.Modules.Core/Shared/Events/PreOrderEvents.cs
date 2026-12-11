@@ -30,3 +30,13 @@ public record PreOrderConvertedEvent(
     DateTime ExpiresAt
 ) : INotification;
 
+/// <summary>Phát ra khi Thủ thư/Admin thay đổi thời gian sự kiện hoặc ngày dự kiến sách về kho.</summary>
+public record BookLaunchEventScheduleUpdatedEvent(
+    long EventId,
+    string Title,
+    DateTime? StartAt,
+    DateTime? EndAt,
+    DateOnly? ExpectedReleaseDate,
+    string? Note
+) : INotification;
+

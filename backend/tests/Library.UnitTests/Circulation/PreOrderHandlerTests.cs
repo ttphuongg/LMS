@@ -1,6 +1,8 @@
 using FluentAssertions;
 using Library.Modules.Core.Billing.Contracts;
 using Library.Modules.Core.Catalog.Contracts;
+using Library.Modules.Core.Catalog.Data;
+using Library.Modules.Core.Catalog.Features.AddBook;
 using Library.Modules.Core.Circulation.Contracts;
 using Library.Modules.Core.Circulation.Data;
 using Library.Modules.Core.Circulation.Features.PreOrders;
@@ -198,6 +200,49 @@ public class PreOrderHandlerTests
         res.Success.Should().BeTrue();
         po.Status.Should().Be(PreOrderStatus.Cancelled);
         eb.CurrentPreOrders.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task UpdateEventSchedule_Should_Update_Dates_And_Publish_Notification_Event()
+    {
+        using var db = TestDbContextFactory.CreateCirculationDbContext();
+        var ev = new BookLaunchEvent
+        {
+            Title = "Event Dời Lịch",
+            Status = BookLaunchEventStatus.Published,
+            ExpectedReleaseDate = new DateOnly(2026, 12, 20),
+            CreatedBy = 1
+        };
+        db.BookLaunchEvents.Add(ev);
+        await db.SaveChangesAsync();
+
+        var newRelease = new DateOnly(2026, 12, 25);
+        var handler = new UpdateBookLaunchEventScheduleHandler(db, _mediator, new UpdateBookLaunchEventScheduleValidator());
+        var res = await handler.Handle(
+            new UpdateBookLaunchEventScheduleRequest(ev.Id, null, null, newRelease, "Vận chuyển trễ"),
+            CancellationToken.None);
+
+        res.Success.Should().BeTrue();
+        ev.ExpectedReleaseDate.Should().Be(newRelease);
+        await _mediator.Received(1).Publish(
+            Arg.Is<BookLaunchEventScheduleUpdatedEvent>(e =>
+                e.EventId == ev.Id && e.ExpectedReleaseDate == newRelease && e.Note == "Vận chuyển trễ"),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task AddBook_With_Inactive_InitialStatus_Should_Create_Inactive_Book()
+    {
+        using var db = TestDbContextFactory.CreateCatalogDbContext();
+        var handler = new AddBookHandler(db, new AddBookValidator());
+        var res = await handler.Handle(
+            new AddBookRequest("Sách Event Mới", null, null, 2026, null, "vi", null, null, null, [], [], BookStatus.Inactive),
+            CancellationToken.None);
+
+        res.Success.Should().BeTrue();
+        var book = await db.Books.FindAsync(res.Data);
+        book.Should().NotBeNull();
+        book!.Status.Should().Be(BookStatus.Inactive);
     }
 }
 
