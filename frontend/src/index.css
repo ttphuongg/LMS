@@ -797,3 +797,40 @@ button:disabled {
   color: #7A2E2B !important;
 }
 
+/* ---------- NUMERIC INPUT SHAKE & VALIDATION ---------- */
+@keyframes libri-input-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.libri-input-invalid.ant-input,
+.libri-input-invalid.ant-input-affix-wrapper {
+  border-color: #cf1322 !important;
+  box-shadow: 0 0 0 2px rgba(207, 19, 34, 0.14) !important;
+}
+
+.libri-input-invalid-shake {
+  animation: libri-input-shake 0.35s ease-in-out;
+}
+
+.libri-numeric-error-text {
+  color: #cf1322;
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+
+

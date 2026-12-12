@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { Card, Form, Input, Button, Select, InputNumber, Row, Col, Space, Upload } from 'antd'
+import { Card, Form, Input, Button, Select, Row, Col, Space, Upload } from 'antd'
+import { NumericInput } from '@/shared/components/NumericInput'
 import { UploadOutlined, LoadingOutlined, DeleteOutlined } from '@ant-design/icons'
 import { appMessage as message } from '@/shared/utils/appFeedback'
 import { useParams, useNavigate } from 'react-router-dom'
@@ -257,7 +258,7 @@ export const AdminBookFormPage: React.FC = () => {
                       },
                     ]}
                   >
-                    <InputNumber min={1000} max={2100} precision={0} step={1} style={{ width: '100%', borderRadius: 'var(--radius)' }} placeholder="VD: 2024" />
+                    <NumericInput maxLength={4} style={{ width: '100%', borderRadius: 'var(--radius)' }} placeholder="VD: 2024" />
                   </Form.Item>
                 </Col>
               </Row>
@@ -270,19 +271,22 @@ export const AdminBookFormPage: React.FC = () => {
                 </Col>
 
                 <Col xs={24} sm={12} md={8}>
-                  <Form.Item label="Số trang" name="pageCount">
-                    <InputNumber min={1} style={{ width: '100%', borderRadius: 'var(--radius)' }} placeholder="VD: 350" />
+                  <Form.Item
+                    label="Số trang"
+                    name="pageCount"
+                    rules={[{ type: 'number', min: 1, message: 'Số trang phải lớn hơn 0' }]}
+                  >
+                    <NumericInput style={{ width: '100%', borderRadius: 'var(--radius)' }} placeholder="VD: 350" />
                   </Form.Item>
                 </Col>
 
                 <Col xs={24} sm={12} md={8}>
                   <Form.Item label="Định giá (VNĐ)" name="bookValue">
-                    <InputNumber
-                      min={0}
-                      formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                      parser={(val: string | undefined) => (val ? Number(val.replace(/\$\s?|(,*)/g, '')) : 0) as 0}
+                    <NumericInput
+                      formatCurrency
+                      suffix="VNĐ"
                       style={{ width: '100%', borderRadius: 'var(--radius)' }}
-                      placeholder="VD: 150000"
+                      placeholder="VD: 150.000"
                     />
                   </Form.Item>
                 </Col>
@@ -390,7 +394,7 @@ export const AdminBookFormPage: React.FC = () => {
                     initialValue={1}
                     rules={[{ required: true, message: 'Nhập số lượng bản sao' }]}
                   >
-                    <InputNumber min={0} max={100} style={{ width: '100%', borderRadius: 'var(--radius)' }} />
+                    <NumericInput style={{ width: '100%', borderRadius: 'var(--radius)' }} />
                   </Form.Item>
                   <Form.Item
                     label="Vị trí kệ xếp sách ban đầu"

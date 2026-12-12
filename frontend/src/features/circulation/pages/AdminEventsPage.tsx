@@ -5,7 +5,6 @@ import {
   Drawer,
   Form,
   Input,
-  InputNumber,
   Modal,
   Popconfirm,
   Select,
@@ -15,6 +14,7 @@ import {
   Tag,
   message,
 } from 'antd'
+import { NumericInput } from '@/shared/components/NumericInput'
 import type { ColumnsType } from 'antd/es/table'
 import {
   CalendarOutlined,
@@ -493,11 +493,11 @@ export const AdminEventsPage: React.FC = () => {
                       </span>
                       <Space>
                         <span style={{ fontSize: 12, color: 'var(--muted-foreground)' }}>Giới hạn suất:</span>
-                        <InputNumber
-                          min={1}
-                          max={500}
+                        <NumericInput
+                          maxLength={3}
                           value={item.maxPreOrders}
                           onChange={(v) => handleUpdateMaxPreOrders(item.bookId, v)}
+                          style={{ width: 90 }}
                         />
                         <Button
                           danger
