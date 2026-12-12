@@ -4,6 +4,7 @@ import type { ColumnsType } from 'antd/es/table'
 import { SyncOutlined, CloseCircleOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import type { LoanDetailDto, ReservationDto } from '../types'
+import { isLoanDetailActive } from '../utils/loanStatus'
 import { LIBRARY_RULES } from '@/shared/constants/rules'
 import { SpineTag } from '@/shared/components/SpineTag'
 import { BookTitleCell } from '@/shared/components/BookTitleCell'
@@ -30,8 +31,10 @@ export const buildActiveLoanColumns = (onRenew: (detail: LoanDetailDto) => void)
     dataIndex: 'dueDate',
     key: 'dueDate',
     width: 140,
-    render: (date: string) => {
-      const isOverdue = dayjs(getVnTodayKey()).isAfter(dayjs(toVnDateKey(date)))
+    render: (date: string, record) => {
+      const isOverdue =
+        isLoanDetailActive(record.status) &&
+        (record.status === 'Overdue' || dayjs(getVnTodayKey()).isAfter(dayjs(toVnDateKey(date))))
       return (
         <span
           style={{
@@ -50,7 +53,9 @@ export const buildActiveLoanColumns = (onRenew: (detail: LoanDetailDto) => void)
     key: 'status',
     width: 140,
     render: (_, record) => {
-      const isOverdue = dayjs(getVnTodayKey()).isAfter(dayjs(toVnDateKey(record.dueDate)))
+      const isOverdue =
+        isLoanDetailActive(record.status) &&
+        (record.status === 'Overdue' || dayjs(getVnTodayKey()).isAfter(dayjs(toVnDateKey(record.dueDate))))
       if (isOverdue) {
         return <SpineTag variant="danger">Quá hạn trả</SpineTag>
       }
@@ -73,7 +78,7 @@ export const buildActiveLoanColumns = (onRenew: (detail: LoanDetailDto) => void)
         size="small"
         icon={<SyncOutlined />}
         onClick={() => onRenew(record)}
-        disabled={record.renewalCount >= LIBRARY_RULES.maxRenewTimes}
+        disabled={!isLoanDetailActive(record.status) || record.renewalCount >= LIBRARY_RULES.maxRenewTimes}
         style={outlineButtonStyle}
       >
         Gia hạn
@@ -113,9 +118,15 @@ export const historyLoanColumns: ColumnsType<LoanDetailDto> = [
   },
   {
     title: 'Trạng thái',
+    dataIndex: 'status',
     key: 'status',
-    width: 120,
-    render: () => <SpineTag variant="neutral">Đã trả</SpineTag>,
+    width: 130,
+    render: (status: string) => {
+      if (status === 'Damaged') return <SpineTag variant="warning">Đã báo hỏng</SpineTag>
+      if (status === 'Lost') return <SpineTag variant="danger">Đã báo mất</SpineTag>
+      if (status === 'Cancelled') return <SpineTag variant="neutral">Đã hủy</SpineTag>
+      return <SpineTag variant="neutral">Đã trả</SpineTag>
+    },
   },
 ]
 

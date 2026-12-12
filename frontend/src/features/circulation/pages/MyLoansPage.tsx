@@ -7,6 +7,7 @@ import { circulationApi } from '../api'
 import type { LoanSlipDto, LoanDetailDto, ReservationDto, MyPreOrderDto } from '../types'
 import { RenewModal } from '../components/RenewModal'
 import { buildActiveLoanColumns, historyLoanColumns, buildReservationColumns } from '../components/myLoansColumns'
+import { isLoanDetailActive } from '../utils/loanStatus'
 import { PageHeader } from '@/shared/components/PageHeader'
 import { SpineTag } from '@/shared/components/SpineTag'
 import { LoadingState } from '@/shared/components/LoadingState'
@@ -45,16 +46,16 @@ export const MyLoansPage: React.FC = () => {
     fetchData()
   }, [])
 
-  // Phân tách sách đang mượn và lịch sử đã trả
+  // Phân tách sách đang mượn và lịch sử (Returned / Damaged / Lost)
   const activeDetails: LoanDetailDto[] = []
   const historyDetails: LoanDetailDto[] = []
 
   loans.forEach((slip) => {
     slip.details.forEach((dtl) => {
-      if (dtl.status === 'Returned') {
-        historyDetails.push(dtl)
-      } else {
+      if (isLoanDetailActive(dtl.status)) {
         activeDetails.push(dtl)
+      } else {
+        historyDetails.push(dtl)
       }
     })
   })

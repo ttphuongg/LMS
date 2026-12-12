@@ -3,6 +3,7 @@ import dayjs from 'dayjs'
 import { circulationApi } from '../api'
 import { notificationsApi, type DashboardStats } from '@/features/notifications'
 import type { LoanDetailDto, LoanSlipDto, RenewalRequestDto, ReservationDto } from '../types'
+import { isLoanDetailActive } from '../utils/loanStatus'
 import { getVnTodayKey, toVnDateKey } from '@/shared/utils/format'
 
 /** Số phiếu mượn gần nhất dùng cho danh sách chi tiết trên Bàn làm việc. */
@@ -77,7 +78,7 @@ export function useDeskData() {
   const data = useMemo(() => {
     const today = dayjs(getVnTodayKey())
     const rows: Row[] = slips.flatMap((slip) => slip.details.map((detail) => ({ slip, detail })))
-    const open = rows.filter((r) => r.detail.status !== 'Returned')
+    const open = rows.filter((r) => isLoanDetailActive(r.detail.status))
     const overdue = open
       .filter((r) => r.detail.status === 'Overdue' || startOfDay(r.detail.dueDate).isBefore(today))
       .sort((a, b) => startOfDay(a.detail.dueDate).valueOf() - startOfDay(b.detail.dueDate).valueOf())
