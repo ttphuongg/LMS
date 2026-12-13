@@ -60,18 +60,6 @@ public sealed class ReviewIncidentReportHandler : IRequestHandler<ReviewIncident
             if (!incidentRes.Success)
                 return ApiResponse<long>.Fail(incidentRes.Error ?? "Không thể duyệt báo cáo sự cố.");
 
-            await _mediator.Publish(new IncidentReportReviewedEvent(
-                report.Id,
-                report.LoanSlipDetailId,
-                report.ReporterAccountId,
-                report.LoanSlipDetail.BookCopyId,
-                report.IncidentType.ToString(),
-                Approved: true,
-                RejectReason: null,
-                IncidentId: incidentRes.Data,
-                CompensationAmount: request.CompensationAmount!.Value,
-                ReviewedAt: now), ct);
-
             return ApiResponse<long>.Ok(incidentRes.Data);
         }
 
@@ -82,6 +70,7 @@ public sealed class ReviewIncidentReportHandler : IRequestHandler<ReviewIncident
         report.ReviewedAt = now;
 
         var detail = report.LoanSlipDetail;
+        DateOnly? overdueDueDate = null;
         if (detail.Status == LoanDetailStatus.IncidentReported)
         {
             detail.Status = LoanDetailStatus.Borrowing;
@@ -90,15 +79,28 @@ public sealed class ReviewIncidentReportHandler : IRequestHandler<ReviewIncident
 
             var today = VietnamTime.Today();
             var effectiveDueDate = detail.DueDate ?? detail.LoanSlip.DueDate;
-            if (effectiveDueDate < today && detail.LoanSlip.Status == LoanStatus.Borrowing)
+            if (effectiveDueDate < today)
             {
-                detail.LoanSlip.Status = LoanStatus.Overdue;
-                detail.LoanSlip.UpdatedAt = now;
-                detail.LoanSlip.UpdatedBy = request.LibrarianId;
+                overdueDueDate = effectiveDueDate;
+                if (detail.LoanSlip.Status == LoanStatus.Borrowing)
+                {
+                    detail.LoanSlip.Status = LoanStatus.Overdue;
+                    detail.LoanSlip.UpdatedAt = now;
+                    detail.LoanSlip.UpdatedBy = request.LibrarianId;
+                }
             }
         }
 
         await _db.SaveChangesAsync(ct);
+
+        if (overdueDueDate.HasValue)
+        {
+            await _mediator.Publish(new LoanOverdueEvent(
+                detail.Id,
+                detail.LoanSlip.AccountId,
+                detail.BookCopyId,
+                overdueDueDate.Value), ct);
+        }
 
         await _mediator.Publish(new IncidentReportReviewedEvent(
             report.Id,

@@ -13,6 +13,7 @@ public record GetActiveLoanCountQuery(int AccountId) : IRequest<int>;
 public record ProcessOverdueLoansCommand : IRequest<int>, ITransactionalCommand;
 public record ProcessDueSoonLoansCommand : IRequest<int>;
 public record ExpireReservationsCommand : IRequest<int>, ITransactionalCommand;
+public record ProcessExpiringSoonReservationsCommand : IRequest<int>;
 public record CirculationStatsDto(
     int TotalActiveLoans,
     int TotalOverdueLoans,

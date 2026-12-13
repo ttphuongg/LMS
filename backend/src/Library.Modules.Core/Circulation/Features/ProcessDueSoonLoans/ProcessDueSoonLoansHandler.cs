@@ -24,17 +24,15 @@ public sealed class ProcessDueSoonLoansHandler : IRequestHandler<ProcessDueSoonL
 
     public async Task<int> Handle(ProcessDueSoonLoansCommand request, CancellationToken ct)
     {
-        var policy = await _mediator.Send(new GetLibraryPolicyQuery(), ct);
         var today = VietnamTime.Today();
-        var minDueDate = today.AddDays(1);
-        var maxDueDate = today.AddDays(policy.DueSoonRemindDays);
+        var targetDates = new[] { today.AddDays(5), today.AddDays(3), today.AddDays(1) };
 
         var dueSoonDetails = await _db.LoanSlipDetails
             .Include(d => d.LoanSlip)
             .Where(d => d.Status == LoanDetailStatus.Borrowing &&
                         d.LoanSlip.Status == LoanStatus.Borrowing &&
-                        ((d.DueDate != null && d.DueDate >= minDueDate && d.DueDate <= maxDueDate) ||
-                         (d.DueDate == null && d.LoanSlip.DueDate >= minDueDate && d.LoanSlip.DueDate <= maxDueDate)))
+                        ((d.DueDate != null && targetDates.Contains(d.DueDate.Value)) ||
+                         (d.DueDate == null && targetDates.Contains(d.LoanSlip.DueDate))))
             .ToListAsync(ct);
 
         foreach (var detail in dueSoonDetails)

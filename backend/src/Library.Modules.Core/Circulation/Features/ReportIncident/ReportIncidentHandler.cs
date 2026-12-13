@@ -94,6 +94,21 @@ public sealed class ReportIncidentHandler : IRequestHandler<ReportIncidentReques
                 r.ReviewedAt = now;
             }
             await _db.SaveChangesAsync(ct);
+
+            foreach (var r in pendingReports)
+            {
+                await _mediator.Publish(new IncidentReportReviewedEvent(
+                    r.Id,
+                    r.LoanSlipDetailId,
+                    r.ReporterAccountId,
+                    detail.BookCopyId,
+                    r.IncidentType.ToString(),
+                    Approved: true,
+                    RejectReason: null,
+                    IncidentId: incident.Id,
+                    CompensationAmount: incident.CompensationAmount,
+                    ReviewedAt: now), ct);
+            }
         }
 
         await _mediator.Publish(new IncidentReportedEvent(
