@@ -82,7 +82,7 @@ public sealed class ReturnBookHandler : IRequestHandler<ReturnBookRequest, ApiRe
             }
         }
 
-        if (loanSlip.Details.All(d => d.Status != LoanDetailStatus.Borrowing))
+        if (loanSlip.Details.All(d => d.Status != LoanDetailStatus.Borrowing && d.Status != LoanDetailStatus.IncidentReported))
         {
             loanSlip.Status = LoanStatus.Returned;
             loanSlip.UpdatedAt = DateTime.UtcNow;

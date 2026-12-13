@@ -98,6 +98,7 @@ export function useDeskData() {
       overdue,
       overdueTotalCount: stats ? stats.totalOverdueLoans : overdue.length,
       dueToday: stats ? (stats.dueTodayLoans ?? dueTodayFallback) : dueTodayFallback,
+      pendingIncidentReports: stats ? (stats.pendingIncidentReports ?? 0) : 0,
       borrowedToday: stats ? stats.todayLoans : slips.filter((s) => startOfDay(s.borrowDate).isSame(today)).length,
       returnedToday: stats ? stats.todayReturns : rows.filter((r) => r.detail.returnDate && startOfDay(r.detail.returnDate).isSame(today)).length,
     }

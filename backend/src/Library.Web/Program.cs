@@ -441,6 +441,7 @@ Library.Modules.Core.Catalog.Features.ManageAuthors.ManageAuthorsEndpoint.Map(ap
 Library.Modules.Core.Catalog.Features.ManageCategories.ManageCategoriesEndpoint.Map(app);
 Library.Modules.Core.Catalog.Features.ManageLocations.ManageLocationsEndpoint.Map(app);
 Library.Modules.Core.Catalog.Features.UploadBookCover.UploadBookCoverEndpoint.Map(app);
+Library.Modules.Core.Catalog.Features.UploadIncidentEvidence.UploadIncidentEvidenceEndpoint.Map(app);
 
 // ── Circulation ───────────────────────────────────────────────────────────────
 BorrowBookEndpoint.Map(app);
@@ -459,6 +460,10 @@ Library.Modules.Core.Circulation.Features.GetMyReservations.GetMyReservationsEnd
 Library.Modules.Core.Circulation.Features.GetCirculationEligibility.GetCirculationEligibilityEndpoint.Map(app);
 Library.Modules.Core.Circulation.Features.PreOrders.BookLaunchEventsEndpoint.Map(app);
 Library.Modules.Core.Circulation.Features.PreOrders.PreOrdersEndpoint.Map(app);
+Library.Modules.Core.Circulation.Features.SubmitIncidentReport.SubmitIncidentReportEndpoint.Map(app);
+Library.Modules.Core.Circulation.Features.GetMyIncidentReports.GetMyIncidentReportsEndpoint.Map(app);
+Library.Modules.Core.Circulation.Features.GetAllIncidentReports.GetAllIncidentReportsEndpoint.Map(app);
+Library.Modules.Core.Circulation.Features.ReviewIncidentReport.ReviewIncidentReportEndpoint.Map(app);
 
 // ── Billing ───────────────────────────────────────────────────────────────────
 IssueFineEndpoint.Map(app);

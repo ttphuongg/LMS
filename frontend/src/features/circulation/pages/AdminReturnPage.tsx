@@ -206,6 +206,7 @@ export const AdminReturnPage: React.FC = () => {
       width: 150,
       render: (status: string, record: LoanDetailDto) => {
         if (status === 'Returned') return <SpineTag variant="neutral">Đã trả</SpineTag>
+        if (status === 'IncidentReported') return <SpineTag variant="warning">Chờ xác nhận sự cố</SpineTag>
         if (status === 'Damaged') return <SpineTag variant="warning">Đã báo hỏng</SpineTag>
         if (status === 'Lost') return <SpineTag variant="danger">Đã báo mất</SpineTag>
         if (status === 'Overdue') {

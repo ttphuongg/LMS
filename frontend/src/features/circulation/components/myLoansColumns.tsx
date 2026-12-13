@@ -1,7 +1,7 @@
 import React from 'react'
-import { Button, Popconfirm } from 'antd'
+import { Button, Popconfirm, Space } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { SyncOutlined, CloseCircleOutlined } from '@ant-design/icons'
+import { SyncOutlined, CloseCircleOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import type { LoanDetailDto, ReservationDto } from '../types'
 import { isLoanDetailActive } from '../utils/loanStatus'
@@ -14,7 +14,8 @@ import { outlineButtonStyle } from '@/shared/styles/ui'
 /** Cột bảng "Đang mượn". */
 export const buildActiveLoanColumns = (
   onRenew: (detail: LoanDetailDto) => void,
-  maxRenewals: number = DEFAULT_LIBRARY_POLICY.maxRenewals
+  maxRenewals: number = DEFAULT_LIBRARY_POLICY.maxRenewals,
+  onReportIncident?: (detail: LoanDetailDto) => void,
 ): ColumnsType<LoanDetailDto> => [
   {
     title: 'Mã bản sao',
@@ -54,8 +55,11 @@ export const buildActiveLoanColumns = (
   {
     title: 'Trạng thái',
     key: 'status',
-    width: 140,
+    width: 190,
     render: (_, record) => {
+      if (record.status === 'IncidentReported') {
+        return <SpineTag variant="warning">Đã báo sự cố, chờ thủ thư xác nhận</SpineTag>
+      }
       const isOverdue =
         isLoanDetailActive(record.status) &&
         (record.status === 'Overdue' || dayjs(getVnTodayKey()).isAfter(dayjs(toVnDateKey(record.dueDate))))
@@ -75,18 +79,33 @@ export const buildActiveLoanColumns = (
   {
     title: 'Hành động',
     key: 'actions',
-    width: 130,
-    render: (_, record) => (
-      <Button
-        size="small"
-        icon={<SyncOutlined />}
-        onClick={() => onRenew(record)}
-        disabled={!isLoanDetailActive(record.status) || record.renewalCount >= maxRenewals}
-        style={outlineButtonStyle}
-      >
-        Gia hạn
-      </Button>
-    ),
+    width: 215,
+    render: (_, record) =>
+      record.status === 'IncidentReported' ? (
+        <span style={{ color: 'var(--muted-foreground)', fontSize: 12 }}>Đang chờ xác nhận</span>
+      ) : (
+        <Space size={6}>
+          <Button
+            size="small"
+            icon={<SyncOutlined />}
+            onClick={() => onRenew(record)}
+            disabled={!isLoanDetailActive(record.status) || record.renewalCount >= maxRenewals}
+            style={outlineButtonStyle}
+          >
+            Gia hạn
+          </Button>
+          {onReportIncident && (
+            <Button
+              size="small"
+              danger
+              icon={<ExclamationCircleOutlined />}
+              onClick={() => onReportIncident(record)}
+            >
+              Báo mất/hỏng
+            </Button>
+          )}
+        </Space>
+      ),
   },
 ]
 

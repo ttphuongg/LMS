@@ -11,7 +11,8 @@ namespace Library.Modules.Core.Identity.Features.GetAccountContact;
 /// </summary>
 public sealed class GetAccountContactHandler :
     IRequestHandler<GetAccountContactQuery, AccountContactDto?>,
-    IRequestHandler<GetAccountContactsQuery, IReadOnlyDictionary<int, AccountContactDto>>
+    IRequestHandler<GetAccountContactsQuery, IReadOnlyDictionary<int, AccountContactDto>>,
+    IRequestHandler<GetStaffContactsQuery, List<AccountContactDto>>
 {
     private readonly IdentityDbContext _db;
 
@@ -50,6 +51,23 @@ public sealed class GetAccountContactHandler :
                 a.PhoneNumber,
                 a.Role.ToString()))
             .ToDictionaryAsync(a => a.AccountId, a => a, ct);
+    }
+
+    public async Task<List<AccountContactDto>> Handle(GetStaffContactsQuery request, CancellationToken ct)
+    {
+        return await _db.Accounts
+            .AsNoTracking()
+            .Where(a => (a.Role == AccountRole.Librarian || a.Role == AccountRole.Admin)
+                     && a.Status == AccountStatus.Active)
+            .Select(a => new AccountContactDto(
+                a.Id,
+                a.FullName,
+                a.Email,
+                a.Username,
+                a.Status.ToString(),
+                a.PhoneNumber,
+                a.Role.ToString()))
+            .ToListAsync(ct);
     }
 }
 

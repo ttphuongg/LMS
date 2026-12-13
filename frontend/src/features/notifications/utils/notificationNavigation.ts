@@ -22,6 +22,9 @@ export function getNotificationTarget(
     if (type === 'fine') return { path: '/admin/fines', label: 'Quản lý phiếu phạt' }
     if (type === 'borrow' || type === 'return') return { path: '/admin/loans', label: 'Quản lý mượn trả' }
 
+    if (text.includes('báo cáo sự cố') || text.includes('sự cố')) {
+      return { path: '/admin/incident-reports', label: 'Quản lý báo cáo sự cố' }
+    }
     if (text.includes('gia hạn')) return { path: '/admin/renewals', label: 'Quản lý gia hạn' }
     if (text.includes('đặt mượn') || text.includes('đặt trước') || text.includes('giữ chỗ')) return { path: '/admin/reservations', label: 'Quản lý đặt mượn' }
     if (text.includes('phạt') || text.includes('bồi hoàn')) return { path: '/admin/fines', label: 'Quản lý phiếu phạt' }
@@ -32,6 +35,9 @@ export function getNotificationTarget(
   }
 
   // Luồng dành cho Độc giả (Reader)
+  if (text.includes('báo cáo sự cố') || text.includes('báo cáo mất sách') || text.includes('báo cáo hỏng sách')) {
+    return { path: '/my-incident-reports', label: 'Xem báo cáo sự cố' }
+  }
   if (text.includes('sự kiện đặt trước') || text.includes('đặt trước sách mới')) {
     return { path: '/events', label: 'Xem sự kiện đặt trước' }
   }
