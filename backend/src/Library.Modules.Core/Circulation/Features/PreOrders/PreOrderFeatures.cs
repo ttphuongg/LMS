@@ -54,7 +54,7 @@ public sealed class CreatePreOrderHandler : IRequestHandler<CreatePreOrderReques
             return ApiResponse<long>.Fail("Bạn đang có sách quá hạn trả. Chức năng đặt trước tạm thời bị khóa cho đến khi hoàn trả sách quá hạn.");
 
         // 3. Kiểm tra khoản phạt quá hạn thanh toán
-        var fineRestriction = await _sender.Send(new CheckCirculationFineRestrictionQuery(request.AccountId, GraceDays: 2), ct);
+        var fineRestriction = await _sender.Send(new CheckCirculationFineRestrictionQuery(request.AccountId), ct);
         if (fineRestriction.IsRestricted)
             return ApiResponse<long>.Fail(fineRestriction.Reason ?? "Tài khoản của bạn đang bị khóa chức năng đặt trước do có khoản phạt quá hạn thanh toán.");
 

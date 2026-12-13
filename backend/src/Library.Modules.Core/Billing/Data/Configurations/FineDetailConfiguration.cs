@@ -14,6 +14,8 @@ public class FineDetailConfiguration : IEntityTypeConfiguration<FineDetail>
             t.HasCheckConstraint("CK_FineDetails_CalculatedAmount", "\"CalculatedAmount\" > 0");
             t.HasCheckConstraint("CK_FineDetails_DailyRateSnapshot", "\"DailyRateSnapshot\" > 0");
             t.HasCheckConstraint("CK_FineDetails_CapMultiplierSnapshot", "\"CapMultiplierSnapshot\" > 0");
+            t.HasCheckConstraint("CK_FineDetails_CapReduction", "\"CapReduction\" >= 0");
+            t.HasCheckConstraint("CK_FineDetails_FloorAdjustment", "\"FloorAdjustment\" >= 0");
             t.HasCheckConstraint("CK_FineDetails_FineType", "\"FineType\" IN ('Overdue', 'Compensation', 'Other')");
         });
 
@@ -29,6 +31,8 @@ public class FineDetailConfiguration : IEntityTypeConfiguration<FineDetail>
         builder.Property(d => d.BookValueSnapshot).HasPrecision(18, 2);
         builder.Property(d => d.DailyRateSnapshot).HasPrecision(18, 2);
         builder.Property(d => d.CapMultiplierSnapshot).HasPrecision(5, 2);
+        builder.Property(d => d.CapReduction).HasPrecision(18, 2).HasDefaultValue(0m);
+        builder.Property(d => d.FloorAdjustment).HasPrecision(18, 2).HasDefaultValue(0m);
         builder.Property(d => d.CalculatedAmount).HasPrecision(18, 2);
         builder.Property(d => d.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
 

@@ -14,6 +14,8 @@ using Library.Modules.Core.Catalog.Data;
 using Library.Modules.Core.Circulation.Data;
 using Library.Modules.Core.Identity.Data;
 using Library.Modules.Core.Notifications.Data;
+using Library.Modules.Core.Policy.Data;
+using Library.Modules.Core.Policy.Services;
 using Library.Modules.Core.Search.Data;
 using Library.Modules.Core.Shared.Persistence;
 using Library.Modules.Core.Identity.Services;
@@ -52,6 +54,10 @@ builder.Services.AddModuleDbContext<CirculationDbContext>();
 builder.Services.AddModuleDbContext<BillingDbContext>();
 builder.Services.AddModuleDbContext<NotificationsDbContext>();
 builder.Services.AddModuleDbContext<SearchDbContext>();
+builder.Services.AddModuleDbContext<PolicyDbContext>();
+
+builder.Services.AddSingleton<IClock, VietnamTimeClock>();
+builder.Services.AddSingleton<PolicyCacheService>();
 
 // ── MediatR — scan toàn bộ assembly của Library.Modules.Core ──────────────────
 builder.Services.AddMediatR(cfg =>
@@ -205,6 +211,7 @@ if (!builder.Environment.IsEnvironment("RateLimitTest"))
     builder.Services.AddHostedService<Library.Web.BackgroundJobs.OverdueCheckWorker>();
     builder.Services.AddHostedService<Library.Web.BackgroundJobs.ReservationExpiryWorker>();
     builder.Services.AddHostedService<Library.Web.BackgroundJobs.PreOrderReminderWorker>();
+    builder.Services.AddHostedService<Library.Web.BackgroundJobs.PolicyActivationWorker>();
 }
 
 builder.Services.AddHealthChecks();
@@ -285,6 +292,7 @@ using (var scope = app.Services.CreateScope())
     var billingDb = scope.ServiceProvider.GetRequiredService<BillingDbContext>();
     var notificationsDb = scope.ServiceProvider.GetRequiredService<NotificationsDbContext>();
     var searchDb = scope.ServiceProvider.GetRequiredService<SearchDbContext>();
+    var policyDb = scope.ServiceProvider.GetRequiredService<PolicyDbContext>();
 
     try
     {
@@ -294,6 +302,7 @@ using (var scope = app.Services.CreateScope())
         billingDb.Database.Migrate();
         notificationsDb.Database.Migrate();
         searchDb.Database.Migrate();
+        policyDb.Database.Migrate();
     }
     catch (Exception ex)
     {
@@ -306,6 +315,7 @@ using (var scope = app.Services.CreateScope())
 
     var sender = scope.ServiceProvider.GetRequiredService<ISender>();
     await sender.Send(new Library.Modules.Core.Identity.Contracts.SeedDefaultAdminCommand());
+    await sender.Send(new Library.Modules.Core.Policy.Contracts.SeedDefaultPolicyCommand());
 
     // Seed sách từ books_seed.json nếu Catalog DB chưa có sách nào
     if (!catalogDb.Books.Any())
@@ -463,6 +473,15 @@ MarkAsReadEndpoint.Map(app);
 Library.Modules.Core.Notifications.Features.GetMyNotifications.GetMyNotificationsEndpoint.Map(app);
 Library.Modules.Core.Search.Features.GetMySearchHistory.GetMySearchHistoryEndpoint.Map(app);
 Library.Modules.Core.Dashboard.Features.GetDashboardStats.GetDashboardStatsEndpoint.Map(app);
+
+// ── Policy ────────────────────────────────────────────────────────────────────
+Library.Modules.Core.Policy.Features.GetPublicPolicy.GetPublicPolicyEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.GetPolicyVersions.GetPolicyVersionsEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.CreatePolicyDraft.CreatePolicyDraftEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.UpdatePolicyVersion.UpdatePolicyVersionEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.DeletePolicyDraft.DeletePolicyDraftEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.PublishPolicyVersion.PublishPolicyVersionEndpoint.Map(app);
+Library.Modules.Core.Policy.Features.CancelPolicyVersion.CancelPolicyVersionEndpoint.Map(app);
 
 app.MapHealthChecks("/health").AllowAnonymous();
 

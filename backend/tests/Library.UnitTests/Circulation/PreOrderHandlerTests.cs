@@ -20,6 +20,12 @@ public class PreOrderHandlerTests
     private readonly ISender _sender = Substitute.For<ISender>();
     private readonly IMediator _mediator = Substitute.For<IMediator>();
 
+    public PreOrderHandlerTests()
+    {
+        PolicyTestHelper.MockDefaultPolicy(_sender);
+        PolicyTestHelper.MockDefaultPolicy(_mediator);
+    }
+
     private void SetupEligibleAccount(int accountId)
     {
         _sender.Send(Arg.Is<GetAccountSummaryQuery>(q => q.AccountId == accountId), Arg.Any<CancellationToken>())

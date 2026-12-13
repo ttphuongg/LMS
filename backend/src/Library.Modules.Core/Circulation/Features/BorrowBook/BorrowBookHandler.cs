@@ -3,6 +3,7 @@ using Library.Modules.Core.Billing.Contracts;
 using Library.Modules.Core.Catalog.Contracts;
 using Library.Modules.Core.Circulation.Data;
 using Library.Modules.Core.Identity.Contracts;
+using Library.Modules.Core.Policy.Contracts;
 using Library.Modules.Core.Shared;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -39,8 +40,9 @@ public sealed class BorrowBookHandler : IRequestHandler<BorrowBookRequest, ApiRe
             return ApiResponse<long>.Fail("Tài khoản bị khóa hoặc không hoạt động, không thể mượn sách.");
 
         // ── Giới hạn mượn ─────────────────────────────────────────────────────
-        const int MaxActiveLoans = 5;
-        var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7));
+        var policy = await _sender.Send(new GetLibraryPolicyQuery(), ct);
+        var maxActiveLoans = policy.MaxActiveLoans;
+        var today = VietnamTime.Today();
 
         var hasOverdue = await _db.LoanSlipDetails.AnyAsync(d =>
             d.LoanSlip.AccountId == request.AccountId &&
@@ -49,8 +51,8 @@ public sealed class BorrowBookHandler : IRequestHandler<BorrowBookRequest, ApiRe
         if (hasOverdue)
             return ApiResponse<long>.Fail("Độc giả đang có sách quá hạn trả, chức năng mượn sách tạm thời bị khóa.");
 
-        // Kiểm tra hóa đơn phạt quá hạn thanh toán (ân hạn 1-3 ngày, mặc định 2 ngày)
-        var fineRestriction = await _sender.Send(new CheckCirculationFineRestrictionQuery(request.AccountId, GraceDays: 2), ct);
+        // Kiểm tra hóa đơn phạt quá hạn thanh toán
+        var fineRestriction = await _sender.Send(new CheckCirculationFineRestrictionQuery(request.AccountId, GraceDays: policy.FineGraceDays), ct);
         if (fineRestriction.IsRestricted)
             return ApiResponse<long>.Fail(fineRestriction.Reason ?? "Chức năng mượn sách của độc giả đang bị khóa do có khoản phạt quá hạn thanh toán.");
 
@@ -59,9 +61,9 @@ public sealed class BorrowBookHandler : IRequestHandler<BorrowBookRequest, ApiRe
             d.Status == LoanDetailStatus.Borrowing, ct);
         var distinctCopyIds = request.BookCopyIds.Distinct().ToList();
         var newCount = distinctCopyIds.Count;
-        if (activeCount + newCount > MaxActiveLoans)
+        if (activeCount + newCount > maxActiveLoans)
             return ApiResponse<long>.Fail(
-                $"Vượt giới hạn {MaxActiveLoans} cuốn (đang mượn {activeCount}, muốn mượn thêm {newCount}).");
+                $"Vượt giới hạn {maxActiveLoans} cuốn (đang mượn {activeCount}, muốn mượn thêm {newCount}).");
 
         // ── Check book copies availability ────────────────────────────────────
         var copyInfos = await _sender.Send(new GetCopyInfosQuery(distinctCopyIds), ct);

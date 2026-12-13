@@ -4,6 +4,7 @@ using Library.Modules.Core.Billing.Services;
 using Library.Modules.Core.Catalog.Contracts;
 using Library.Modules.Core.Circulation.Contracts;
 using Library.Modules.Core.Identity.Contracts;
+using Library.Modules.Core.Policy.Contracts;
 using Library.Modules.Core.Shared;
 using Library.Modules.Core.Shared.Events;
 using MediatR;
@@ -21,17 +22,20 @@ public sealed class IssueConsolidatedFineHandler
     private readonly IValidator<IssueConsolidatedFineCommand> _validator;
     private readonly ISender _sender;
     private readonly IMediator _mediator;
+    private readonly IClock _clock;
 
     public IssueConsolidatedFineHandler(
         BillingDbContext db,
         IValidator<IssueConsolidatedFineCommand> validator,
         ISender sender,
-        IMediator mediator)
+        IMediator mediator,
+        IClock clock)
     {
         _db = db;
         _validator = validator;
         _sender = sender;
         _mediator = mediator;
+        _clock = clock;
     }
 
     public async Task<ApiResponse<long>> Handle(IssueConsolidatedFineCommand request, CancellationToken ct)
@@ -113,9 +117,14 @@ public sealed class IssueConsolidatedFineHandler
         var copyIds = eligibleLoanItems.Select(x => x.BookCopyId).Distinct().ToArray();
         var copies = await _sender.Send(new GetCopyInfosQuery(copyIds), ct);
 
-        var today = VietnamTime.Today();
+        var today = _clock.Today();
         var itemMap = eligibleLoanItems.ToDictionary(x => x.LoanSlipDetailId);
         var fineDetails = new List<FineDetail>(orderedIds.Count);
+
+        var minStartDate = eligibleLoanItems.Min(x => x.EffectiveDueDate.AddDays(1));
+        var timeline = minStartDate <= today
+            ? await _sender.Send(new GetPolicyTimelineQuery(minStartDate, today), ct)
+            : [];
 
         foreach (var detailId in orderedIds)
         {
@@ -123,7 +132,7 @@ public sealed class IssueConsolidatedFineHandler
             copies.TryGetValue(loanItem.BookCopyId, out var copyInfo);
             var bookValue = copyInfo?.BookValue;
 
-            var calc = OverdueFineCalculator.Calculate(loanItem.EffectiveDueDate, today, bookValue);
+            var calc = OverdueFineCalculator.Calculate(loanItem.EffectiveDueDate, today, bookValue, timeline);
             if (calc.OverdueDays <= 0 || calc.FinalAmount <= 0m)
             {
                 return ApiResponse<long>.Fail(
@@ -146,10 +155,25 @@ public sealed class IssueConsolidatedFineHandler
                 BookValueSnapshot = bookValue,
                 DailyRateSnapshot = calc.DailyRate,
                 CapMultiplierSnapshot = calc.CapMultiplier,
+                CapReduction = Math.Max(0m, calc.RawAmount - calc.FinalAmount),
+                FloorAdjustment = 0m,
                 CalculatedAmount = calc.FinalAmount,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
+                Segments = calc.Segments.Select(s => new FineDetailSegment
+                {
+                    FromDate = s.FromDate,
+                    ToDate = s.ToDate,
+                    Days = s.Days,
+                    DailyRate = s.DailyRate,
+                    PolicyVersionNumber = s.VersionNumber,
+                    Amount = s.SegmentAmount
+                }).ToList()
             });
         }
+
+        var paymentDueDays = timeline.Count > 0
+            ? timeline[^1].Policy.FinePaymentDueDays
+            : (await _sender.Send(new GetLibraryPolicyQuery(today), ct)).FinePaymentDueDays;
 
         var totalAmount = fineDetails.Sum(d => d.CalculatedAmount);
         var fine = new Fine
@@ -159,7 +183,7 @@ public sealed class IssueConsolidatedFineHandler
             IncidentId = null,
             FineType = FineType.Overdue,
             Amount = totalAmount,
-            PaymentDueDate = request.PaymentDueDate ?? today.AddDays(7),
+            PaymentDueDate = request.PaymentDueDate ?? today.AddDays(paymentDueDays),
             IssuedAt = DateTime.UtcNow,
             Status = FineStatus.Unpaid,
             Notes = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim(),

@@ -1,6 +1,7 @@
 using FluentValidation;
 using Library.Modules.Core.Billing.Data;
 using Library.Modules.Core.Billing.Services;
+using Library.Modules.Core.Policy.Contracts;
 using Library.Modules.Core.Shared;
 using Library.Modules.Core.Shared.Events;
 using MediatR;
@@ -14,12 +15,18 @@ public sealed class IssueFineHandler : IRequestHandler<IssueFineRequest, ApiResp
     private readonly BillingDbContext _db;
     private readonly IValidator<IssueFineRequest> _validator;
     private readonly IMediator _mediator;
+    private readonly IClock _clock;
 
-    public IssueFineHandler(BillingDbContext db, IValidator<IssueFineRequest> validator, IMediator mediator)
+    public IssueFineHandler(
+        BillingDbContext db,
+        IValidator<IssueFineRequest> validator,
+        IMediator mediator,
+        IClock clock)
     {
         _db = db;
         _validator = validator;
         _mediator = mediator;
+        _clock = clock;
     }
 
     public async Task<ApiResponse<long>> Handle(IssueFineRequest request, CancellationToken ct)
@@ -75,7 +82,7 @@ public sealed class IssueFineHandler : IRequestHandler<IssueFineRequest, ApiResp
             }
         }
 
-        var today = VietnamTime.Today();
+        var today = _clock.Today();
         var fine = new Fine
         {
             AccountId = request.AccountId,
@@ -96,6 +103,26 @@ public sealed class IssueFineHandler : IRequestHandler<IssueFineRequest, ApiResp
                 ? request.OverdueDays.Value
                 : Math.Max(1, today.DayNumber - dueDateSnapshot.DayNumber);
 
+            var startDate = dueDateSnapshot.AddDays(1);
+            var timeline = startDate <= today
+                ? await _mediator.Send(new GetPolicyTimelineQuery(startDate, today), ct)
+                : [];
+            var calc = OverdueFineCalculator.Calculate(dueDateSnapshot, today, request.BookValueSnapshot, timeline);
+
+            decimal dailyRateSnapshot;
+            decimal capMultiplierSnapshot;
+            if (calc.Segments.Count > 0)
+            {
+                dailyRateSnapshot = calc.DailyRate;
+                capMultiplierSnapshot = calc.CapMultiplier;
+            }
+            else
+            {
+                var policy = await _mediator.Send(new GetLibraryPolicyQuery(today), ct);
+                dailyRateSnapshot = policy.FineDailyRate;
+                capMultiplierSnapshot = policy.FineCapMultiplier;
+            }
+
             fine.Details.Add(new FineDetail
             {
                 LoanSlipDetailId = request.LoanSlipDetailId!.Value,
@@ -108,10 +135,21 @@ public sealed class IssueFineHandler : IRequestHandler<IssueFineRequest, ApiResp
                 DueDateSnapshot = dueDateSnapshot,
                 CalculatedForDate = today,
                 BookValueSnapshot = request.BookValueSnapshot,
-                DailyRateSnapshot = OverdueFineCalculator.DefaultDailyRate,
-                CapMultiplierSnapshot = OverdueFineCalculator.DefaultCapMultiplier,
+                DailyRateSnapshot = dailyRateSnapshot,
+                CapMultiplierSnapshot = capMultiplierSnapshot,
+                CapReduction = calc.Segments.Count > 0 ? Math.Max(0m, calc.RawAmount - calc.FinalAmount) : 0m,
+                FloorAdjustment = calc.Segments.Count > 0 ? Math.Max(0m, request.Amount - calc.FinalAmount) : 0m,
                 CalculatedAmount = request.Amount,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
+                Segments = calc.Segments.Select(s => new FineDetailSegment
+                {
+                    FromDate = s.FromDate,
+                    ToDate = s.ToDate,
+                    Days = s.Days,
+                    DailyRate = s.DailyRate,
+                    PolicyVersionNumber = s.VersionNumber,
+                    Amount = s.SegmentAmount
+                }).ToList()
             });
         }
 

@@ -3,6 +3,7 @@ using Library.Modules.Core.Catalog.Data;
 using Library.Modules.Core.Circulation.Data;
 using Library.Modules.Core.Identity.Data;
 using Library.Modules.Core.Notifications.Data;
+using Library.Modules.Core.Policy.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace Library.UnitTests.TestHelpers;
@@ -47,5 +48,13 @@ public static class TestDbContextFactory
             .UseInMemoryDatabase(databaseName: dbName ?? Guid.NewGuid().ToString())
             .Options;
         return new NotificationsDbContext(options);
+    }
+
+    public static PolicyDbContext CreatePolicyDbContext(string? dbName = null)
+    {
+        var options = new DbContextOptionsBuilder<PolicyDbContext>()
+            .UseInMemoryDatabase(databaseName: dbName ?? Guid.NewGuid().ToString())
+            .Options;
+        return new PolicyDbContext(options);
     }
 }

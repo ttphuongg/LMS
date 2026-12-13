@@ -125,6 +125,12 @@ namespace Library.Modules.Core.Billing.Data.Migrations
                         .HasPrecision(5, 2)
                         .HasColumnType("numeric(5,2)");
 
+                    b.Property<decimal>("CapReduction")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasDefaultValue(0m);
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp without time zone")
@@ -144,6 +150,12 @@ namespace Library.Modules.Core.Billing.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
+
+                    b.Property<decimal>("FloorAdjustment")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasDefaultValue(0m);
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
@@ -176,11 +188,61 @@ namespace Library.Modules.Core.Billing.Data.Migrations
 
                             t.HasCheckConstraint("CK_FineDetails_CapMultiplierSnapshot", "\"CapMultiplierSnapshot\" > 0");
 
+                            t.HasCheckConstraint("CK_FineDetails_CapReduction", "\"CapReduction\" >= 0");
+
                             t.HasCheckConstraint("CK_FineDetails_DailyRateSnapshot", "\"DailyRateSnapshot\" > 0");
 
                             t.HasCheckConstraint("CK_FineDetails_FineType", "\"FineType\" IN ('Overdue', 'Compensation', 'Other')");
 
+                            t.HasCheckConstraint("CK_FineDetails_FloorAdjustment", "\"FloorAdjustment\" >= 0");
+
                             t.HasCheckConstraint("CK_FineDetails_OverdueDays", "\"OverdueDays\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Library.Modules.Core.Billing.Data.FineDetailSegment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("DailyRate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("Days")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("FineDetailId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("FromDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("PolicyVersionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("ToDate")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FineDetailId")
+                        .HasDatabaseName("IX_FineDetailSegments_FineDetailId");
+
+                    b.ToTable("FineDetailSegments", "billing", t =>
+                        {
+                            t.HasCheckConstraint("CK_FineDetailSegments_Amount", "\"Amount\" >= 0");
+
+                            t.HasCheckConstraint("CK_FineDetailSegments_DailyRate", "\"DailyRate\" > 0");
+
+                            t.HasCheckConstraint("CK_FineDetailSegments_Days", "\"Days\" > 0");
                         });
                 });
 
@@ -239,6 +301,17 @@ namespace Library.Modules.Core.Billing.Data.Migrations
                     b.Navigation("Fine");
                 });
 
+            modelBuilder.Entity("Library.Modules.Core.Billing.Data.FineDetailSegment", b =>
+                {
+                    b.HasOne("Library.Modules.Core.Billing.Data.FineDetail", "FineDetail")
+                        .WithMany("Segments")
+                        .HasForeignKey("FineDetailId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FineDetail");
+                });
+
             modelBuilder.Entity("Library.Modules.Core.Billing.Data.FinePayment", b =>
                 {
                     b.HasOne("Library.Modules.Core.Billing.Data.Fine", "Fine")
@@ -255,6 +328,11 @@ namespace Library.Modules.Core.Billing.Data.Migrations
                     b.Navigation("Details");
 
                     b.Navigation("Payments");
+                });
+
+            modelBuilder.Entity("Library.Modules.Core.Billing.Data.FineDetail", b =>
+                {
+                    b.Navigation("Segments");
                 });
 #pragma warning restore 612, 618
         }
