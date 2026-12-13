@@ -9,7 +9,7 @@ public enum FineStatus { Unpaid, PartiallyPaid, Paid, Cancelled }
 
 public record HasUnpaidFinesQuery(int AccountId) : IRequest<bool>;
 
-public record CheckCirculationFineRestrictionQuery(int AccountId, int GraceDays = 2) 
+public record CheckCirculationFineRestrictionQuery(int AccountId, int? GraceDays = null) 
     : IRequest<CirculationFineRestrictionResult>;
 
 public record CirculationFineRestrictionResult(
@@ -20,6 +20,15 @@ public record CirculationFineRestrictionResult(
 );
 
 public record GetUnpaidFinesTotalQuery() : IRequest<decimal>;
+
+public record FineDetailSegmentDto(
+    DateOnly FromDate,
+    DateOnly ToDate,
+    int Days,
+    decimal DailyRate,
+    int PolicyVersionNumber,
+    decimal Amount
+);
 
 public record FineItemDetailDto(
     long Id,
@@ -35,5 +44,8 @@ public record FineItemDetailDto(
     decimal? BookValue,
     decimal DailyRate,
     decimal CapMultiplier,
-    decimal CalculatedAmount
+    decimal CalculatedAmount,
+    IReadOnlyList<FineDetailSegmentDto>? Segments = null,
+    decimal CapReduction = 0m,
+    decimal FloorAdjustment = 0m
 );

@@ -4,6 +4,7 @@ using Library.Modules.Core.Catalog.Contracts;
 using Library.Modules.Core.Circulation.Data;
 using Library.Modules.Core.Circulation.Services;
 using Library.Modules.Core.Identity.Contracts;
+using Library.Modules.Core.Policy.Contracts;
 using Library.Modules.Core.Shared;
 using Library.Modules.Core.Shared.Events;
 using MediatR;
@@ -54,19 +55,21 @@ public sealed class ReserveBookHandler : IRequestHandler<ReserveBookRequest, Api
         if (hasOverdue)
             return ApiResponse<long>.Fail("Bạn đang có sách quá hạn trả. Chức năng đặt mượn tạm thời bị khóa cho đến khi hoàn trả sách quá hạn.");
 
-        // Kiểm tra hóa đơn phạt quá hạn thanh toán (ân hạn 1-3 ngày, mặc định 2 ngày)
-        var fineRestriction = await _sender.Send(new CheckCirculationFineRestrictionQuery(request.AccountId, GraceDays: 2), ct);
+        var policy = await _sender.Send(new GetLibraryPolicyQuery(), ct);
+
+        // Kiểm tra hóa đơn phạt quá hạn thanh toán
+        var fineRestriction = await _sender.Send(new CheckCirculationFineRestrictionQuery(request.AccountId, GraceDays: policy.FineGraceDays), ct);
         if (fineRestriction.IsRestricted)
             return ApiResponse<long>.Fail(fineRestriction.Reason ?? "Tài khoản của bạn đang bị khóa chức năng đặt mượn do có khoản phạt quá hạn thanh toán.");
 
-        // ── Giới hạn số lượng đặt mượn (Tối đa 3 yêu cầu đang hoạt động: Waiting hoặc Ready) ──
-        const int MaxActiveReservations = 3;
+        // ── Giới hạn số lượng đặt mượn ──
+        var maxActiveReservations = policy.MaxActiveReservations;
         var activeReservationsCount = await _db.Reservations.CountAsync(r =>
             r.AccountId == request.AccountId &&
             (r.Status == ReservationStatus.Waiting || r.Status == ReservationStatus.Ready), ct);
-        if (activeReservationsCount >= MaxActiveReservations)
+        if (activeReservationsCount >= maxActiveReservations)
             return ApiResponse<long>.Fail(
-                $"Bạn đã đạt giới hạn tối đa {MaxActiveReservations} yêu cầu đặt mượn sách đang hoạt động (đang chờ hoặc sẵn sàng nhận). Vui lòng hoàn tất nhận sách hoặc hủy bớt yêu cầu trước khi đặt thêm.");
+                $"Bạn đã đạt giới hạn tối đa {maxActiveReservations} yêu cầu đặt mượn sách đang hoạt động (đang chờ hoặc sẵn sàng nhận). Vui lòng hoàn tất nhận sách hoặc hủy bớt yêu cầu trước khi đặt thêm.");
 
         var alreadyReserved = await _db.Reservations.AnyAsync(r =>
             r.AccountId == request.AccountId &&
@@ -117,7 +120,7 @@ public sealed class ReserveBookHandler : IRequestHandler<ReserveBookRequest, Api
         }
 
         var isReady = assignedCopy != null;
-        var expiresAt = isReady ? DateTime.UtcNow.Add(ReservationQueue.PickupWindow) : (DateTime?)null;
+        var expiresAt = isReady ? DateTime.UtcNow.AddHours(policy.ReservationHoldHours) : (DateTime?)null;
 
         var reservation = new Reservation
         {

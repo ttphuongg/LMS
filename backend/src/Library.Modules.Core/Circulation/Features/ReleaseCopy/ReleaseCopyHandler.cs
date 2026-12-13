@@ -1,6 +1,7 @@
 using Library.Modules.Core.Catalog.Contracts;
 using Library.Modules.Core.Circulation.Contracts;
 using Library.Modules.Core.Circulation.Data;
+using Library.Modules.Core.Policy.Contracts;
 using Library.Modules.Core.Shared.Events;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -43,9 +44,10 @@ public sealed class ReleaseCopyHandler :
         var nextReservation = await query.OrderBy(r => r.ReservedAt).FirstOrDefaultAsync(ct);
         if (nextReservation is not null)
         {
+            var policy = await _mediator.Send(new GetLibraryPolicyQuery(), ct);
             nextReservation.BookCopyId = copyId;
             nextReservation.Status = ReservationStatus.Ready;
-            nextReservation.ExpiresAt = DateTime.UtcNow.AddDays(3);
+            nextReservation.ExpiresAt = DateTime.UtcNow.AddHours(policy.ReservationHandoverHoldHours);
             await _db.SaveChangesAsync(ct);
 
             await _mediator.Publish(new ReservationReadyEvent(
@@ -66,8 +68,9 @@ public sealed class ReleaseCopyHandler :
 
         if (nextPreOrder is not null)
         {
+            var policy = await _mediator.Send(new GetLibraryPolicyQuery(), ct);
             var now = DateTime.UtcNow;
-            var expiresAt = now.AddHours(48);
+            var expiresAt = now.AddHours(policy.ReservationHoldHours);
 
             var reservation = new Reservation
             {

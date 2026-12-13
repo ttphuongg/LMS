@@ -16,6 +16,11 @@ public class ReserveBookHandlerTests
     private readonly ISender _sender = Substitute.For<ISender>();
     private readonly IMediator _mediator = Substitute.For<IMediator>();
 
+    public ReserveBookHandlerTests()
+    {
+        PolicyTestHelper.MockDefaultPolicy(_sender);
+    }
+
     [Fact]
     public async Task Handle_Should_Fail_When_Account_Is_Locked_Or_Inactive()
     {

@@ -2,6 +2,7 @@ using Library.Modules.Core.Catalog.Contracts;
 using Library.Modules.Core.Identity.Contracts;
 using Library.Modules.Core.Notifications.Data;
 using Library.Modules.Core.Notifications.Services;
+using Library.Modules.Core.Policy.Contracts;
 using Library.Modules.Core.Shared.Events;
 using Library.Modules.Core.Shared.Services;
 using MediatR;
@@ -43,8 +44,9 @@ public class LoanDueSoonEmailHandler : INotificationHandler<LoanDueSoonEvent>
     {
         try
         {
-            // 1. Cơ chế chống spam 5 ngày: Kiểm tra xem đã gửi thông báo sắp đến hạn cho độc giả này trong vòng 5 ngày qua chưa
-            var cutoff = DateTime.UtcNow.AddDays(-5);
+            // 1. Cơ chế chống spam theo cửa sổ nhắc hạn (DueSoonRemindDays): Kiểm tra xem đã gửi thông báo sắp đến hạn cho độc giả này chưa
+            var policy = await _sender.Send(new GetLibraryPolicyQuery(), ct);
+            var cutoff = DateTime.UtcNow.AddDays(-policy.DueSoonRemindDays);
             var alreadyNotified = await _db.Notifications.AnyAsync(n =>
                 n.AccountId == notification.AccountId &&
                 n.Title.Contains("sắp đến hạn") &&
@@ -52,7 +54,7 @@ public class LoanDueSoonEmailHandler : INotificationHandler<LoanDueSoonEvent>
 
             if (alreadyNotified)
             {
-                _logger.LogInformation("Bỏ qua gửi nhắc nhở sắp đến hạn cho AccountId {AccountId} (đã thông báo trong 5 ngày qua)", notification.AccountId);
+                _logger.LogInformation("Bỏ qua gửi nhắc nhở sắp đến hạn cho AccountId {AccountId} (đã thông báo trong {Days} ngày qua)", notification.AccountId, policy.DueSoonRemindDays);
                 return;
             }
 

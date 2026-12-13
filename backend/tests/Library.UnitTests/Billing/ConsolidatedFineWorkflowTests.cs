@@ -27,6 +27,12 @@ public class ConsolidatedFineWorkflowTests
     private readonly CirculationDbContext _circulationDb = TestDbContextFactory.CreateCirculationDbContext();
     private readonly ISender _sender = Substitute.For<ISender>();
     private readonly IMediator _mediator = Substitute.For<IMediator>();
+    private readonly FakeClock _clock = new(VietnamTime.Today());
+
+    public ConsolidatedFineWorkflowTests()
+    {
+        PolicyTestHelper.MockDefaultPolicy(_sender);
+    }
 
     [Fact]
     public async Task GetReaderLoanItemsForBilling_Should_Exclude_Returned_Lost_Damaged_Cancelled_And_ActiveIncident_Items()
@@ -129,7 +135,7 @@ public class ConsolidatedFineWorkflowTests
         _billingDb.Fines.AddRange(activeConsolidated, legacyFine);
         await _billingDb.SaveChangesAsync();
 
-        var handler = new GetReaderOverdueCandidatesHandler(_billingDb, _sender);
+        var handler = new GetReaderOverdueCandidatesHandler(_billingDb, _sender, _clock);
         var res = await handler.Handle(new GetReaderOverdueCandidatesRequest(10), CancellationToken.None);
 
         res.Success.Should().BeTrue();
@@ -185,7 +191,7 @@ public class ConsolidatedFineWorkflowTests
                 [602] = new(602, "BC-602", 11, "Book Two", true, CopyCondition.Good, CopyStatus.Borrowed, BookValue: 50000m),
             });
 
-        var handler = new IssueConsolidatedFineHandler(_billingDb, new IssueConsolidatedFineValidator(), _sender, _mediator);
+        var handler = new IssueConsolidatedFineHandler(_billingDb, new IssueConsolidatedFineValidator(), _sender, _mediator, _clock);
         var cmd = new IssueConsolidatedFineCommand(20, 99, [2001, 2002], today.AddDays(14), "Gộp phạt");
 
         var created = await handler.Handle(cmd, CancellationToken.None);
@@ -258,7 +264,7 @@ public class ConsolidatedFineWorkflowTests
                 [701] = new(701, "BC-701", 20, "Consolidated Book", true, CopyCondition.Good, CopyStatus.Borrowed, BookValue: 500000m)
             });
 
-        var evtHandler = new LoanOverdueEventHandler(_billingDb, _sender);
+        var evtHandler = new LoanOverdueEventHandler(_billingDb, _sender, _clock);
         await evtHandler.Handle(new LoanOverdueEvent(3001, 30, 701, today.AddDays(-20)), CancellationToken.None);
 
         var allFinesCount = await _billingDb.Fines.CountAsync();

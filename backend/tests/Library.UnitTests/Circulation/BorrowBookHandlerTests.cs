@@ -19,6 +19,11 @@ public class BorrowBookHandlerTests
     private readonly BorrowBookValidator _validator = new();
     private readonly ISender _sender = Substitute.For<ISender>();
 
+    public BorrowBookHandlerTests()
+    {
+        PolicyTestHelper.MockDefaultPolicy(_sender);
+    }
+
     [Fact]
     public async Task Handle_Should_Succeed_When_Account_And_Copies_Are_Valid()
     {

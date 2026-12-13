@@ -3,6 +3,7 @@ using Library.Modules.Core.Billing.Services;
 using Library.Modules.Core.Catalog.Contracts;
 using Library.Modules.Core.Circulation.Contracts;
 using Library.Modules.Core.Identity.Contracts;
+using Library.Modules.Core.Policy.Contracts;
 using Library.Modules.Core.Shared;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -14,11 +15,13 @@ public sealed class GetReaderOverdueCandidatesHandler
 {
     private readonly BillingDbContext _db;
     private readonly ISender _sender;
+    private readonly IClock _clock;
 
-    public GetReaderOverdueCandidatesHandler(BillingDbContext db, ISender sender)
+    public GetReaderOverdueCandidatesHandler(BillingDbContext db, ISender sender, IClock clock)
     {
         _db = db;
         _sender = sender;
+        _clock = clock;
     }
 
     public async Task<ApiResponse<ReaderOverdueCandidatesResult>> Handle(
@@ -97,14 +100,19 @@ public sealed class GetReaderOverdueCandidatesHandler
             existingFineByDetail.TryAdd(item.LoanSlipDetailId, (item.FineId, item.Status));
         }
 
-        var today = VietnamTime.Today();
+        var today = _clock.Today();
+        var minStartDate = activeLoanItems.Min(x => x.EffectiveDueDate.AddDays(1));
+        var timeline = minStartDate <= today
+            ? await _sender.Send(new GetPolicyTimelineQuery(minStartDate, today), ct)
+            : [];
+
         var candidateItems = new List<ReaderLoanFineCandidateDto>(activeLoanItems.Count);
 
         foreach (var loanItem in activeLoanItems)
         {
             copies.TryGetValue(loanItem.BookCopyId, out var copyInfo);
             var bookValue = copyInfo?.BookValue;
-            var calc = OverdueFineCalculator.Calculate(loanItem.EffectiveDueDate, today, bookValue);
+            var calc = OverdueFineCalculator.Calculate(loanItem.EffectiveDueDate, today, bookValue, timeline);
             var isOverdue = calc.OverdueDays > 0;
             var hasExistingFine = existingFineByDetail.TryGetValue(loanItem.LoanSlipDetailId, out var existingFine);
             var selectable = isOverdue && !hasExistingFine && calc.FinalAmount > 0m;
@@ -130,7 +138,9 @@ public sealed class GetReaderOverdueCandidatesHandler
                 HasActiveOverdueFine: hasExistingFine,
                 ExistingFineId: hasExistingFine ? existingFine.FineId : null,
                 ExistingFineStatus: hasExistingFine ? existingFine.Status : null,
-                Selectable: selectable));
+                Selectable: selectable,
+                Segments: calc.Segments.Select(s => new FineDetailSegmentDto(
+                    s.FromDate, s.ToDate, s.Days, s.DailyRate, s.VersionNumber, s.SegmentAmount)).ToList()));
         }
 
         var overdueCount = candidateItems.Count(i => i.IsOverdue);

@@ -37,7 +37,8 @@ public record ReaderLoanFineCandidateDto(
     bool HasActiveOverdueFine,
     long? ExistingFineId,
     string? ExistingFineStatus,
-    bool Selectable
+    bool Selectable,
+    IReadOnlyList<FineDetailSegmentDto>? Segments = null
 );
 
 public record ReaderOverdueCandidatesResult(

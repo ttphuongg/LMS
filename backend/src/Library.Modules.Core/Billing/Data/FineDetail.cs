@@ -37,6 +37,10 @@ public class FineDetail
     public decimal? BookValueSnapshot { get; set; }
     public decimal DailyRateSnapshot { get; set; }
     public decimal CapMultiplierSnapshot { get; set; }
+    public decimal CapReduction { get; set; } = 0m;
+    public decimal FloorAdjustment { get; set; } = 0m;
     public decimal CalculatedAmount { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public ICollection<FineDetailSegment> Segments { get; set; } = new List<FineDetailSegment>();
 }

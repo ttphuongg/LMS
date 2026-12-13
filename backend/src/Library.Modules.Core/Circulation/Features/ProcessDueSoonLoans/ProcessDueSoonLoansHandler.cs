@@ -1,5 +1,7 @@
 using Library.Modules.Core.Circulation.Contracts;
 using Library.Modules.Core.Circulation.Data;
+using Library.Modules.Core.Policy.Contracts;
+using Library.Modules.Core.Shared;
 using Library.Modules.Core.Shared.Events;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -22,10 +24,10 @@ public sealed class ProcessDueSoonLoansHandler : IRequestHandler<ProcessDueSoonL
 
     public async Task<int> Handle(ProcessDueSoonLoansCommand request, CancellationToken ct)
     {
-        // Múi giờ Việt Nam (UTC+7)
-        var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7));
+        var policy = await _mediator.Send(new GetLibraryPolicyQuery(), ct);
+        var today = VietnamTime.Today();
         var minDueDate = today.AddDays(1);
-        var maxDueDate = today.AddDays(5);
+        var maxDueDate = today.AddDays(policy.DueSoonRemindDays);
 
         var dueSoonDetails = await _db.LoanSlipDetails
             .Include(d => d.LoanSlip)

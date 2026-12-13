@@ -9,6 +9,7 @@ public class BillingDbContext(DbContextOptions<BillingDbContext> options) : DbCo
 
     public DbSet<Fine> Fines => Set<Fine>();
     public DbSet<FineDetail> FineDetails => Set<FineDetail>();
+    public DbSet<FineDetailSegment> FineDetailSegments => Set<FineDetailSegment>();
     public DbSet<FinePayment> FinePayments => Set<FinePayment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

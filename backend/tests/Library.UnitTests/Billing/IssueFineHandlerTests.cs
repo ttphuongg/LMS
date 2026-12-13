@@ -2,6 +2,7 @@ using FluentAssertions;
 using Library.Modules.Core.Billing.Contracts;
 using Library.Modules.Core.Billing.Data;
 using Library.Modules.Core.Billing.Features.IssueFine;
+using Library.Modules.Core.Shared;
 using Library.Modules.Core.Shared.Events;
 using Library.UnitTests.TestHelpers;
 using MediatR;
@@ -16,12 +17,18 @@ public class IssueFineHandlerTests
     private readonly BillingDbContext _db = TestDbContextFactory.CreateBillingDbContext();
     private readonly IssueFineValidator _validator = new();
     private readonly IMediator _mediator = Substitute.For<IMediator>();
+    private readonly FakeClock _clock = new(VietnamTime.Today());
+
+    public IssueFineHandlerTests()
+    {
+        PolicyTestHelper.MockDefaultPolicy(_mediator);
+    }
 
     [Fact]
     public async Task Handle_Should_Create_Fine_And_Publish_Event_When_Valid()
     {
         // Arrange
-        var handler = new IssueFineHandler(_db, _validator, _mediator);
+        var handler = new IssueFineHandler(_db, _validator, _mediator, _clock);
         var request = new IssueFineRequest(
             AccountId: 10,
             LoanSlipDetailId: null,
@@ -66,7 +73,7 @@ public class IssueFineHandlerTests
         _db.Fines.Add(existingFine);
         await _db.SaveChangesAsync();
 
-        var handler = new IssueFineHandler(_db, _validator, _mediator);
+        var handler = new IssueFineHandler(_db, _validator, _mediator, _clock);
         var duplicateRequest = new IssueFineRequest(
             AccountId: 10,
             LoanSlipDetailId: null,
@@ -91,7 +98,7 @@ public class IssueFineHandlerTests
     public async Task Handle_Should_Fail_When_Amount_Is_Negative()
     {
         // Arrange
-        var handler = new IssueFineHandler(_db, _validator, _mediator);
+        var handler = new IssueFineHandler(_db, _validator, _mediator, _clock);
         var request = new IssueFineRequest(
             AccountId: 10,
             LoanSlipDetailId: null,
@@ -115,7 +122,7 @@ public class IssueFineHandlerTests
     [Fact]
     public async Task Handle_Should_Block_Active_Overdue_Duplicate_And_Allow_Reissue_After_Cancel()
     {
-        var handler = new IssueFineHandler(_db, _validator, _mediator);
+        var handler = new IssueFineHandler(_db, _validator, _mediator, _clock);
         var first = await handler.Handle(
             new IssueFineRequest(10, 500, null, FineType.Overdue, 25000m, null),
             CancellationToken.None);

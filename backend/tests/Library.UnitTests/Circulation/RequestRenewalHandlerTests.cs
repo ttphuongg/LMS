@@ -15,6 +15,7 @@ public class RequestRenewalHandlerTests
 
     public RequestRenewalHandlerTests()
     {
+        PolicyTestHelper.MockDefaultPolicy(_sender);
         // Mặc định không bị khóa do nợ phạt
         _sender.Send(Arg.Any<CheckCirculationFineRestrictionQuery>(), Arg.Any<CancellationToken>())
             .Returns(new CirculationFineRestrictionResult(false));

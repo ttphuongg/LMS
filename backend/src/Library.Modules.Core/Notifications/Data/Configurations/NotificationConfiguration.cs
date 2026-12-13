@@ -21,7 +21,7 @@ public class NotificationConfiguration : IEntityTypeConfiguration<Notification>
 
         builder.ToTable("Notifications", t =>
         {
-            t.HasCheckConstraint("CK_Notifications_NotificationType", "\"NotificationType\" IN ('Reserve', 'Borrow', 'Return', 'Fine', 'System')");
+            t.HasCheckConstraint("CK_Notifications_NotificationType", "\"NotificationType\" IN ('Reserve', 'Borrow', 'Return', 'Fine', 'System', 'Policy')");
         });
     }
 }
