@@ -1,7 +1,7 @@
 import React from 'react'
 import { Modal, Button, Typography, Tag, Divider } from 'antd'
 import { ReadOutlined, SafetyCertificateOutlined, CheckCircleOutlined } from '@ant-design/icons'
-import { usePublicPolicy } from '@/features/policy'
+import { usePublicPolicy } from '@/features/policy/store'
 
 const { Title, Paragraph, Text } = Typography
 
