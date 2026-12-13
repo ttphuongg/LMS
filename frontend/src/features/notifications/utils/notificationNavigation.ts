@@ -35,6 +35,14 @@ export function getNotificationTarget(
   }
 
   // Luồng dành cho Độc giả (Reader)
+  if (
+    type === 'policy' ||
+    text.includes('nội quy') ||
+    text.includes('quy định') ||
+    text.includes('chính sách')
+  ) {
+    return { path: '/policy', label: 'Xem quy định thư viện' }
+  }
   if (text.includes('báo cáo sự cố') || text.includes('báo cáo mất sách') || text.includes('báo cáo hỏng sách')) {
     return { path: '/my-incident-reports', label: 'Xem báo cáo sự cố' }
   }
