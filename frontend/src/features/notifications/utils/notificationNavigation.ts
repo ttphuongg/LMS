@@ -17,6 +17,7 @@ export function getNotificationTarget(
   const text = `${item.title || ''} ${item.content || item.message || ''}`.toLowerCase()
 
   if (isStaff) {
+    if (type === 'policy') return { path: '/admin/policy', label: 'Xem quy định thư viện' }
     if (type === 'reserve') return { path: '/admin/reservations', label: 'Quản lý đặt mượn' }
     if (type === 'fine') return { path: '/admin/fines', label: 'Quản lý phiếu phạt' }
     if (type === 'borrow' || type === 'return') return { path: '/admin/loans', label: 'Quản lý mượn trả' }

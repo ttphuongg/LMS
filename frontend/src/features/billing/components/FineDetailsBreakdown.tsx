@@ -89,6 +89,39 @@ export const FineDetailsBreakdown: React.FC<FineDetailsBreakdownProps> = ({
         val && val > 0 ? formatCurrency(val) : <span style={mutedText12Style}>Không áp trần</span>,
     },
     {
+      title: 'Chi tiết tính phạt',
+      key: 'segments',
+      render: (_, d) => {
+        const segs = d.segments ?? []
+        const capRed = d.capReduction ?? 0
+        const floorAdj = d.floorAdjustment ?? 0
+        if (segs.length === 0) {
+          return (
+            <span style={mutedText12Style}>
+              {d.overdueDays} ngày × {formatCurrency(d.dailyRate)}
+            </span>
+          )
+        }
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 12 }}>
+            {segs.map((s, idx) => (
+              <div key={idx}>
+                {formatDate(s.fromDate)}–{formatDate(s.toDate)}: {s.days} ngày × {formatCurrency(s.dailyRate)}{' '}
+                <span style={mutedText12Style}>(v{s.policyVersionNumber})</span> ={' '}
+                <strong>{formatCurrency(s.amount)}</strong>
+              </div>
+            ))}
+            {capRed > 0 && (
+              <div style={{ color: '#2b6a4b' }}>Giảm do trần: −{formatCurrency(capRed)}</div>
+            )}
+            {floorAdj > 0 && (
+              <div style={{ color: '#b45309' }}>Bù giữ mức cũ: +{formatCurrency(floorAdj)}</div>
+            )}
+          </div>
+        )
+      },
+    },
+    {
       title: 'Thành tiền',
       dataIndex: 'calculatedAmount',
       key: 'calculatedAmount',
