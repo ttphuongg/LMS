@@ -53,6 +53,18 @@ const mapFineDetail = (d: any): FineItemDetailDto => ({
   dailyRate: Number(d.dailyRate ?? 5000),
   capMultiplier: Number(d.capMultiplier ?? 1.5),
   calculatedAmount: Number(d.calculatedAmount ?? 0),
+  segments: Array.isArray(d.segments)
+    ? d.segments.map((s: any) => ({
+        fromDate: String(s.fromDate),
+        toDate: String(s.toDate),
+        days: Number(s.days ?? 0),
+        dailyRate: Number(s.dailyRate ?? 0),
+        policyVersionNumber: Number(s.policyVersionNumber ?? 1),
+        amount: Number(s.amount ?? 0),
+      }))
+    : null,
+  capReduction: Number(d.capReduction ?? 0),
+  floorAdjustment: Number(d.floorAdjustment ?? 0),
 })
 
 const mapFineSummary = (f: any, isStaffView: boolean): FineDto => {

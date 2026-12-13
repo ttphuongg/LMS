@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Card, Form, Input, Button, DatePicker, Space, Tag, Typography } from 'antd'
 import { appMessage as message } from '@/shared/utils/appFeedback'
 import { BarcodeOutlined, PhoneOutlined, MailOutlined, IdcardOutlined } from '@ant-design/icons'
@@ -10,7 +10,7 @@ import type { UserManagementItem } from '@/features/notifications'
 import { CirculationRestrictionBanner } from '../components/CirculationRestrictionBanner'
 import { ReaderSelect } from '@/shared/components/ReaderSelect'
 import { PageHeader } from '@/shared/components/PageHeader'
-import { LIBRARY_RULES } from '@/shared/constants/rules'
+import { usePublicPolicy } from '@/features/policy'
 import { cardStyle, mutedTextStyle, primaryButtonStyle, radiusStyle } from '@/shared/styles/ui'
 import { getErrorMessage } from '@/shared/utils/format'
 
@@ -25,6 +25,13 @@ export const AdminBorrowPage: React.FC = () => {
   const [selectedUser, setSelectedUser] = useState<UserManagementItem | null>(null)
   const [readerEligibility, setReaderEligibility] = useState<CirculationEligibilityResult | null>(null)
   const [checkingEligibility, setCheckingEligibility] = useState(false)
+  const { rules } = usePublicPolicy()
+
+  useEffect(() => {
+    if (!form.isFieldTouched('dueDate')) {
+      form.setFieldValue('dueDate', dayjs().add(rules.standardBorrowDays, 'day'))
+    }
+  }, [rules.standardBorrowDays, form])
 
   // Kiểm tra tình trạng lưu thông của bạn đọc khi được chọn
   const handleCheckEligibility = async (accountId: number) => {
@@ -50,8 +57,8 @@ export const AdminBorrowPage: React.FC = () => {
       message.warning('Mã vạch này đã có trong danh sách mượn')
       return
     }
-    if (barcodes.length >= LIBRARY_RULES.maxConcurrentLoans) {
-      message.warning(`Đã đạt giới hạn tối đa ${LIBRARY_RULES.maxConcurrentLoans} cuốn sách/lần mượn`)
+    if (barcodes.length >= rules.maxConcurrentLoans) {
+      message.warning(`Đã đạt giới hạn tối đa ${rules.maxConcurrentLoans} cuốn sách/lần mượn`)
       return
     }
     setBarcodes([...barcodes, trimmed])
@@ -109,7 +116,7 @@ export const AdminBorrowPage: React.FC = () => {
           layout="vertical"
           onFinish={handleSubmit}
           initialValues={{
-            dueDate: dayjs().add(LIBRARY_RULES.standardBorrowDays, 'day'),
+            dueDate: dayjs().add(rules.standardBorrowDays, 'day'),
           }}
         >
           {/* Ô TÌM KIẾM BẠN ĐỌC THÔNG MINH */}
@@ -217,7 +224,7 @@ export const AdminBorrowPage: React.FC = () => {
               htmlFor="borrow-barcode-input"
               style={{ display: 'block', marginBottom: 'var(--sp-1)', fontWeight: 500, color: 'var(--foreground)' }}
             >
-              Quét mã vạch bản sao sách (Tối đa {LIBRARY_RULES.maxConcurrentLoans} cuốn theo Điều 4):
+              Quét mã vạch bản sao sách (Tối đa {rules.maxConcurrentLoans} cuốn theo Điều 4):
             </label>
             <Space.Compact style={{ width: '100%' }}>
               <Input

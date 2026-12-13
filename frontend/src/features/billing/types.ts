@@ -3,6 +3,15 @@ export type FineType = 'Overdue' | 'Compensation' | 'Other' | 0 | 1 | 2
 export type FineReason = 'Overdue' | 'DamagedBook' | 'LostBook' | 'AdministrativeFee' | 'Compensation' | 'Other'
 export type PaymentMethod = 'Cash' | 'BankTransfer' | 'Other'
 
+export interface FineDetailSegmentDto {
+  fromDate: string
+  toDate: string
+  days: number
+  dailyRate: number
+  policyVersionNumber: number
+  amount: number
+}
+
 export interface FineItemDetailDto {
   id: number
   loanSlipDetailId: number
@@ -18,6 +27,9 @@ export interface FineItemDetailDto {
   dailyRate: number
   capMultiplier: number
   calculatedAmount: number
+  segments?: FineDetailSegmentDto[] | null
+  capReduction?: number
+  floorAdjustment?: number
 }
 
 export interface FineDto {

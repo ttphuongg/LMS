@@ -1,6 +1,7 @@
 import React from 'react'
 import { Modal, Button, Typography, Tag, Divider } from 'antd'
 import { ReadOutlined, SafetyCertificateOutlined, CheckCircleOutlined } from '@ant-design/icons'
+import { usePublicPolicy } from '@/features/policy'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -15,6 +16,9 @@ export const LibraryPolicyModal: React.FC<LibraryPolicyModalProps> = ({
   onClose,
   onAgree,
 }) => {
+  const { rules } = usePublicPolicy()
+  const capPercent = Math.round(rules.fineCapMultiplier * 100)
+
   return (
     <Modal
       title={
@@ -103,15 +107,15 @@ export const LibraryPolicyModal: React.FC<LibraryPolicyModalProps> = ({
         <Paragraph>
           <Text strong>Điều 4. Điều kiện và thời hạn mượn:</Text>
           <ul>
-            <li>Mỗi tài khoản được mượn tối đa <Tag color="blue">05 cuốn</Tag> tại cùng một thời điểm.</li>
-            <li>Thời hạn mượn tối đa là <Tag color="blue">14 ngày</Tag> tính theo hạn trả hệ thống ghi nhận.</li>
+            <li>Mỗi tài khoản được mượn tối đa <Tag color="blue">{String(rules.maxConcurrentLoans).padStart(2, '0')} cuốn</Tag> tại cùng một thời điểm.</li>
+            <li>Thời hạn mượn tối đa là <Tag color="blue">{rules.standardBorrowDays} ngày</Tag> tính theo hạn trả hệ thống ghi nhận.</li>
             <li>Độc giả đang có phí phạt chưa thanh toán sẽ không được thực hiện lượt mượn mới. Việc trả sách thực hiện trực tiếp tại quầy thủ thư.</li>
           </ul>
         </Paragraph>
         <Paragraph>
           <Text strong>Điều 5. Gia hạn sách:</Text>
           <ul>
-            <li>Mỗi lượt mượn được gia hạn tối đa <Tag color="cyan">03 lần</Tag>, mỗi lần thêm <Tag color="cyan">07 ngày</Tag>.</li>
+            <li>Mỗi lượt mượn được gia hạn tối đa <Tag color="cyan">{String(rules.maxRenewTimes).padStart(2, '0')} lần</Tag>, mỗi lần thêm <Tag color="cyan">{String(rules.renewalExtensionDays).padStart(2, '0')} ngày</Tag>.</li>
             <li>Chỉ chấp nhận gia hạn khi sách chưa bị quá hạn và không có người khác đang chờ đặt mượn cuốn sách đó.</li>
           </ul>
         </Paragraph>
@@ -119,7 +123,7 @@ export const LibraryPolicyModal: React.FC<LibraryPolicyModalProps> = ({
           <Text strong>Điều 6. Đặt mượn sách:</Text>
           <ul>
             <li>Chỉ cho phép đặt mượn khi tất cả các bản sao của đầu sách đang được mượn hết.</li>
-            <li>Khi sách sẵn sàng tại quầy, thư viện gửi thông báo đến độc giả. Thời hạn giữ sách để đến nhận là <Tag color="orange">48 giờ</Tag>. Sau 48 giờ không đến nhận, yêu cầu đặt mượn sẽ tự động hết hiệu lực.</li>
+            <li>Khi sách sẵn sàng tại quầy, thư viện gửi thông báo đến độc giả. Thời hạn giữ sách để đến nhận là <Tag color="orange">{rules.reservationHoldHours} giờ</Tag> (hoặc <Tag color="orange">{rules.reservationHandoverHoldHours} giờ</Tag> khi chuyển lượt từ người chờ trước). Sau thời hạn không đến nhận, yêu cầu đặt mượn sẽ tự động hết hiệu lực.</li>
           </ul>
         </Paragraph>
 
@@ -132,10 +136,10 @@ export const LibraryPolicyModal: React.FC<LibraryPolicyModalProps> = ({
         <Paragraph>
           <Text strong>Điều 7. Phạt trả chậm (Quá hạn):</Text>
           <ul>
-            <li>Mỗi cuốn sách quá hạn chịu phí phạt <Tag color="volcano">5.000 VNĐ / ngày</Tag> quá hạn.</li>
+            <li>Mỗi cuốn sách quá hạn chịu phí phạt <Tag color="volcano">{rules.finePerDayVND.toLocaleString('vi-VN')} VNĐ / ngày</Tag> quá hạn.</li>
             <li>Ngày quá hạn tính từ 00:00 của ngày kế tiếp sau ngày hết hạn.</li>
-            <li>Tổng phí trả chậm trên mỗi cuốn tối đa bằng <Tag color="red">150% giá trị cuốn sách</Tag>. Khi đạt trần này, tiền phạt quá hạn sẽ không tăng thêm.</li>
-            <li>Quá hạn từ 03 ngày trở lên, hệ thống sẽ tạm ngừng quyền mượn sách mới cho đến khi hoàn tất trả sách và nộp phạt.</li>
+            <li>Tổng phí trả chậm trên mỗi cuốn tối đa bằng <Tag color="red">{capPercent}% giá trị cuốn sách</Tag>. Khi đạt trần này, tiền phạt quá hạn sẽ không tăng thêm.</li>
+            <li>Hạn thanh toán phiếu phạt là <Tag color="blue">{rules.finePaymentDueDays} ngày</Tag> (ân hạn <Tag color="blue">{rules.fineGraceDays} ngày</Tag>) trước khi hệ thống tạm ngừng quyền mượn sách mới cho đến khi hoàn tất trả sách và nộp phạt.</li>
           </ul>
         </Paragraph>
         <Paragraph>
