@@ -129,7 +129,7 @@ export const MIN_NOTICE_DAYS = 3
 export const DEFAULT_LIBRARY_POLICY: LibraryPolicyDto = {
   versionId: 0,
   versionNumber: 1,
-  effectiveFrom: '2000-01-01',
+  effectiveFrom: '2026-11-11',
   maxActiveLoans: 5,
   maxRenewals: 3,
   renewalExtensionDays: 7,

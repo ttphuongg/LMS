@@ -145,7 +145,7 @@ public class PolicyResolutionTests
         all.Should().ContainSingle();
         all[0].VersionNumber.Should().Be(1);
         all[0].Status.Should().Be(PolicyVersionStatus.Scheduled);
-        all[0].EffectiveFrom.Should().Be(new DateOnly(2000, 1, 1));
+        all[0].EffectiveFrom.Should().Be(new DateOnly(2026, 11, 11));
     }
 }
 

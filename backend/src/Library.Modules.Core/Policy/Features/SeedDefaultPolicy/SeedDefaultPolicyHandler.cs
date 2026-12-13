@@ -27,6 +27,24 @@ public sealed class SeedDefaultPolicyHandler : IRequestHandler<SeedDefaultPolicy
     {
         if (await _db.PolicyVersions.AnyAsync(ct))
         {
+            var legacyDefault = await _db.PolicyVersions
+                .FirstOrDefaultAsync(v =>
+                    v.VersionNumber == 1 &&
+                    v.EffectiveFrom == new DateOnly(2000, 1, 1) &&
+                    v.Reason == PolicyParameterCatalog.DefaultReason, ct);
+
+            if (legacyDefault is not null)
+            {
+                var targetExists = await _db.PolicyVersions
+                    .AnyAsync(v => v.Id != legacyDefault.Id && v.Status == PolicyVersionStatus.Scheduled && v.EffectiveFrom == PolicyParameterCatalog.DefaultEffectiveFrom, ct);
+                if (!targetExists)
+                {
+                    legacyDefault.EffectiveFrom = PolicyParameterCatalog.DefaultEffectiveFrom;
+                    await _db.SaveChangesAsync(ct);
+                    _cache.Invalidate();
+                }
+            }
+
             return false;
         }
 

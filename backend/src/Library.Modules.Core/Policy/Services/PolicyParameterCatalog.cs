@@ -34,7 +34,7 @@ public static class PolicyParameterCatalog
     public const int MinNoticeDays = 3;
     public const int ReservationExpiryWorkerIntervalMinutes = 15;
     public const int MaxRenewalTotalDays = 180;
-    public static readonly DateOnly DefaultEffectiveFrom = new(2000, 1, 1);
+    public static readonly DateOnly DefaultEffectiveFrom = new(2026, 11, 11);
     public const string DefaultReason = "Giá trị mặc định ban đầu";
 
     private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
